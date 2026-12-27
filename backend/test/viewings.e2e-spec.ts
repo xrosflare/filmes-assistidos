@@ -150,6 +150,9 @@ describe('Filmes assistidos (e2e)', () => {
       place: 'streaming',
       platform: 'Disney+',
       rating: 8.5,
+      review: null,
+      audio: null,
+      video: null,
       createdAt: viewing.createdAt,
       movie: {
         tmdbId: DOOMSDAY,
