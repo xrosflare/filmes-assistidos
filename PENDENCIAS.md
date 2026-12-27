@@ -60,3 +60,8 @@ Nada pendente.
   soma não: muitos vídeos podem encher o disco (a API avisa que está sem espaço).
   Com mais gente usando, vale uma cota por pessoa. Em `RecordingsService`. *Origem:*
   crítica em áudio e vídeo (2026-12-27).
+- [ ] **Rede local num aparelho de verdade** (frontend, infra). O acesso pelo IP foi
+  testado neste computador, no Chrome, no Firefox e no WebKit do Playwright. Falta
+  instalar o certificado num iPhone e num Android e percorrer o app: gravar e
+  tocar áudio e vídeo, sobretudo.
+  *Origem:* acesso pela rede local (2026-12-27).

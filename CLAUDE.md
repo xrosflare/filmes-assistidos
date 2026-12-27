@@ -41,10 +41,22 @@ responde diferente.
   Mexeu em login, sessão ou saída? Confira também em `PROD`, com a Central no ar.
   No resumo, diga em que modo os `.env` ficaram.
 - Três travas que não podem cair: sem a variável vale `PROD`; `DEV` não sobe com
-  `NODE_ENV=production` nem com `APP_URL` fora do localhost; a sessão de um modo não
+  `NODE_ENV=production` nem com `APP_URL` ou `LAN_HOST` público; a sessão de um modo não
   vale no outro (`SessionAuth`).
 - Em `PROD` as rotas `/auth/dev/*` não existem (`DevLoginModule` nem é carregado).
   O que for só de desenvolvimento entra nesse módulo.
+
+## Rede local (`LAN_HOST`)
+
+- Com `LAN_HOST` no `.env` da raiz, o nginx atende também em `https://<LAN_HOST>:8463`,
+  para abrir o app em outro aparelho. Passo a passo no README, "Abrir em outro aparelho".
+- `frontend/lan-https.sh` cria o certificado quando o container sobe. O arquivo é igual na
+  Central, no Hábitos e no Filmes Assistidos: mudou aqui, mude nos três.
+- O certificado raiz vale só para `localhost` e redes domésticas (`nameConstraints`), e a
+  chave dele nunca chega ao backend, que recebe apenas a pasta `public`.
+- Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
+- Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
+  recusa um site que aponte o próprio nome para este computador.
 
 ## Relação com a Central App
 
@@ -64,7 +76,7 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 - Central recusou a renovação: a sessão acaba (401). Central não respondeu: 503,
   sem encerrar nada e sem deixar passar.
 - Portas e nomes são a faixa 2 do `INTEGRACAO.md` da Central: 8100 (site), 3020
-  (API), 5452 (PostgreSQL), 5193 (Vite) e prefixo `movies`. Nunca use as portas
+  (API), 5452 (PostgreSQL), 5193 (Vite), 8463 (https na rede local) e prefixo `movies`. Nunca use as portas
   da Central (8080, 3000, 5432, 5173) nem as do
   Hábitos (8090, 3010, 5442, 5183).
 
