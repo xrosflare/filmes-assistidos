@@ -126,6 +126,12 @@ jobs:
           curl --fail --silent --show-error "$site/saiu" | grep -q '<div id="root">'
           # Rota protegida sem sessão: 401.
           test "$(status "$site/api/viewings")" = 401
+          # Um vídeo de 5 MB passa pelo nginx, cujo limite comum é 1 MB, e chega à API,
+          # que pede a sessão: 401, não 413.
+          head --bytes 5M /dev/zero > /tmp/video
+          test "$(status --request PUT --header "Origin: $site" --header 'Content-Type: video/mp4' \
+            --data-binary @/tmp/video \
+            "$site/api/viewings/00000000-0000-4000-8000-00000000000a/recordings/video?seconds=5")" = 401
           # A entrada sem senha do modo DEV não existe.
           test "$(status "$site/api/auth/dev/users")" = 404
           # Sem a Central ninguém entra: a pessoa vai para a página que explica.

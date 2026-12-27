@@ -63,6 +63,8 @@ services:
       # em DEV, sem elas vale o catálogo de exemplo.
       TMDB_TOKEN: ${TMDB_TOKEN:-}
       OMDB_API_KEY: ${OMDB_API_KEY:-}
+      # Críticas em áudio e vídeo: ficam no volume, não no container.
+      MEDIA_DIR: /app/media
       # A Central em http://localhost:8080 é a do computador, não a do container.
       LOCALHOST_GATEWAY: ${LOCALHOST_GATEWAY:-host.docker.internal}
     extra_hosts:
@@ -70,6 +72,8 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "${BACKEND_PORT:-3020}:3000"
+    volumes:
+      - media:/app/media
 
   frontend:
     build:
@@ -86,3 +90,4 @@ services:
 
 volumes:
   pgdata:
+  media:
