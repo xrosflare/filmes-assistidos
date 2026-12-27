@@ -110,6 +110,8 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
   comercial, e **nunca** usar o conteúdo dele para treinar IA. Do OMDb: crédito e
   uso não comercial.
 - A chave do OMDb vai no endereço da chamada: nunca registre esse endereço no log.
+- Toda chamada aos dois passa por `fetchCatalog`: repete uma vez se a conexão falha e
+  dá o motivo só com o código do erro. Não repete tempo esgotado nem resposta de erro.
 - OMDb fora do ar não impede registrar: o filme vale sem as notas. TMDB fora do ar:
   serve a cópia do banco; sem cópia, 503.
 - Quem mantém as notas em dia é o `MoviesRefresher`, ligado no `main.ts` (nos testes

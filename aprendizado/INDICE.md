@@ -6,6 +6,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 ## Backend
 
 - [`Object.assign` perde o tipo](backend-object-assign-perde-o-tipo.md): no máximo três fontes; e rode o build depois de todo ajuste, porque nem o Vitest nem o lint conferem os tipos.
+- [Site de fora falha de vez em quando](backend-site-de-fora-falha-de-passagem.md): consulta a outro site repete uma vez quando a conexão falha, e o log leva o código de `error.cause`; `fetch failed` sozinho não diz nada.
 - [Recusar sem ler o corpo](backend-recusa-antes-de-ler-o-corpo.md): rota que recebe arquivo descarta o resto do corpo antes de responder o erro; senão o cliente vê a conexão cair, e não o motivo.
 - [`upsert` altera o objeto](backend-upsert-altera-o-objeto.md): `upsert`, `insert` e `save` do TypeORM escrevem no objeto recebido; se ele continua em uso (constante, cache), passe uma cópia.
 
