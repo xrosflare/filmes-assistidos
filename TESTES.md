@@ -73,6 +73,8 @@ globais (`describe`, `vi`) não precisam de import; no frontend, importe de
   aparece no jsdom nem em fotos.
 - A nota é um `range`: mude com `fireEvent.change`. Se os riscos batem com o campo, só
   se confere num navegador.
+- Câmera, microfone e gravador são de mentira (`fakeMedia`, em `src/test/media.ts`): o
+  jsdom não tem nenhum. Confira nele que a luz apaga (`media.live` em 0).
 - Avisos: procure em `region` "Notificações" e confira a cor pelo `data-kind`
   (`success`, `warning`, `error`, `loading`).
 - O jsdom não abre `<dialog>` (o `test/setup.ts` completa) nem `popover`. Foco

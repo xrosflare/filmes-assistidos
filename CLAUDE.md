@@ -81,6 +81,25 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 - O servidor não sabe o fuso da pessoa: aceita até o dia seguinte em UTC. Quem
   bloqueia o futuro com exatidão é o frontend.
 
+## Crítica: texto, áudio e vídeo
+
+- O texto é a coluna `review` de `viewings`. Cada registro tem no máximo um áudio e um
+  vídeo (`recordings`): regravar troca o `id`, e com ele o endereço do arquivo.
+- O arquivo fica em `MEDIA_DIR` (`MediaStore`), com o `id` como nome. Nada que venha da
+  pessoa entra num caminho do disco. Ordem das escritas: grava o arquivo, depois o
+  banco; apaga do banco, depois o arquivo. O que sobrar de uma queda no meio, o
+  `RecordingsCleaner` apaga.
+- São dados íntimos: só saem por `GET /recordings/:id`, que confere o dono. Nunca
+  sirva a pasta pelo nginx nem crie link público.
+- Os limites de tempo e tamanho estão em `recordings.schemas.ts` (backend) e
+  `recordings/kinds.ts` (frontend), e o do nginx, em `nginx.conf`: mude os três juntos.
+- No frontend, `recorder.ts` cuida da câmera e do microfone. Todo caminho de saída
+  (parar, cancelar, fechar a janela, erro) tem de desligá-los: a luz acesa assusta.
+- Grave sem intervalo (`recorder.start()` sem argumento): em pedaços, o arquivo sai sem
+  duração, e o player não deixa pular.
+- O registro é salvo antes das gravações, que precisam do `id` dele. Se uma falhar, a
+  janela continua aberta com ela, e salvar de novo manda só o que faltou.
+
 ## Catálogo de filmes (TMDB e OMDb)
 
 - O resto do backend só conhece `MovieCatalog` (`src/catalog/`). `OnlineCatalog` usa

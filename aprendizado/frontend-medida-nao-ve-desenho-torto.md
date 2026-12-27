@@ -1,7 +1,7 @@
 ---
 data: 2026-12-27
 area: frontend
-arquivos: [frontend/src/movies/RatingField.module.css, frontend/src/movies/Poster.module.css]
+arquivos: [frontend/src/movies/RatingField.module.css, frontend/src/movies/Poster.module.css, frontend/src/recordings/Player.module.css]
 status: ativa
 ---
 
@@ -24,4 +24,8 @@ passou a medir a distância do número ao risco e a clicar em cada risco.
 **Como evitar:** olhe as fotos sempre, e meça a relação entre as peças que precisam
 bater (número e risco, risco e campo), não só cada uma contra a tela.
 
-**Ocorrências:** 2026-12-27 (criação do projeto).
+**Ocorrências:** 2026-12-27 (criação do projeto); 2026-12-27 (crítica em áudio e vídeo:
+no Firefox, uma grade reserva 150 px para um `<audio>` de 40 e abre um vão. A primeira
+correção, `align-self: start`, passou na medição da altura e só mudou o vão de lugar, o
+que a foto mostrou; a que vale é pôr o `<audio>` dentro de um `<div>`. Meça a distância
+até o elemento seguinte, não só o tamanho da peça).

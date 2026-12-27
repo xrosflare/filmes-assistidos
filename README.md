@@ -4,7 +4,8 @@
 
 Registro pessoal dos filmes que a pessoa viu. Ela procura o filme pelo nome, diz
 onde assistiu, em qual plataforma, que nota dá e em que dia foi. Na lista, a nota
-dela aparece ao lado das do IMDb e do Rotten Tomatoes, as três na mesma régua.
+dela aparece ao lado das do IMDb e do Rotten Tomatoes, as três na mesma régua. Se
+quiser, ela deixa também a própria crítica: por escrito, em áudio e em vídeo.
 
 | Pasta       | O que é                                                          |
 | ----------- | ---------------------------------------------------------------- |
@@ -138,6 +139,12 @@ Condições dos dois serviços, que este app segue e quem for mudar precisa mant
 - A data já vem com hoje e pode ser qualquer dia passado; futura, não.
 - Ver de novo é **outro registro**, com a própria data, o lugar e a nota. O filme
   mostra quantas vezes foi visto.
+- A crítica é opcional: texto de até 5.000 letras, áudio de até 2 minutos e vídeo de
+  até 1 minuto, gravados na hora pelo navegador. Só a própria pessoa vê, ouve e
+  assiste. Na lista aparecem o começo do texto e os botões que abrem as gravações.
+- Gravar pede a permissão da câmera e do microfone e só funciona em `https` ou em
+  `http://localhost` (regra dos navegadores). Chrome e Safari gravam em MP4; o
+  Firefox, em WebM e Ogg.
 - Dá para alterar tudo no registro, menos o filme. Excluir pede confirmação.
 - Com o OMDb fora do ar, dá para registrar: as notas de fora aparecem depois. Com o
   TMDB fora do ar, só entram filmes que alguém já registrou.
@@ -177,12 +184,19 @@ outra responde 404. Com a Central fora do ar, a conferência da sessão responde
 | GET    | `/movies/search?query`     | sessão  | Até 8 filmes com esse nome. `sample: true`: catálogo de exemplo |
 | GET    | `/movies/:tmdbId`          | sessão  | O filme, com as notas do IMDb e do Rotten Tomatoes   |
 | GET    | `/viewings`                | sessão  | Registros da pessoa, do mais recente ao mais antigo  |
-| POST   | `/viewings`                | sessão  | Registra (`tmdbId`, `watchedOn`, `place`, `platform`, `rating`) |
+| POST   | `/viewings`                | sessão  | Registra (`tmdbId`, `watchedOn`, `place`, `platform`, `rating`, `review`) |
 | PUT    | `/viewings/:id`            | sessão  | Troca o registro inteiro, menos o filme              |
-| DELETE | `/viewings/:id`            | sessão  | Exclui o registro                                    |
+| DELETE | `/viewings/:id`            | sessão  | Exclui o registro e as gravações dele                |
+| PUT    | `/viewings/:id/recordings/:kind?seconds` | sessão | Guarda a gravação, no lugar da anterior |
+| DELETE | `/viewings/:id/recordings/:kind` | sessão | Exclui a gravação                                 |
+| GET    | `/recordings/:id`          | sessão  | O arquivo da gravação, inteiro ou um trecho (`Range`) |
 
 `place` é `cinema`, `streaming`, `tv` ou `other`. `platform` é obrigatória em
-`streaming` e ignorada nos outros.
+`streaming` e ignorada nos outros. `review` é a crítica escrita, e pode faltar.
+
+Na gravação, `:kind` é `audio` ou `video`, e o corpo é o próprio arquivo, com o
+`Content-Type` dele (MP4 ou WebM; no áudio, também Ogg). Limites: 120 s e 8 MB no
+áudio, 60 s e 40 MB no vídeo.
 
 ## Banco de dados
 
@@ -193,6 +207,13 @@ alterar uma entidade:
 cd backend
 npm run migration:generate -- src/database/migrations/NomeDaMudanca
 ```
+
+### Gravações
+
+Os arquivos de áudio e vídeo ficam fora do banco, na pasta `MEDIA_DIR`: no Docker, o
+volume `movies_media`; rodando a API localmente, `backend/media/`. São dois lugares
+diferentes, mesmo com o mesmo banco. **O backup precisa do banco e dessa pasta.** Um
+minuto de vídeo ocupa cerca de 15 MB.
 
 ## Testes
 

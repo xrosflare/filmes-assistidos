@@ -6,6 +6,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 ## Backend
 
 - [`Object.assign` perde o tipo](backend-object-assign-perde-o-tipo.md): no máximo três fontes; e rode o build depois de todo ajuste, porque nem o Vitest nem o lint conferem os tipos.
+- [Recusar sem ler o corpo](backend-recusa-antes-de-ler-o-corpo.md): rota que recebe arquivo descarta o resto do corpo antes de responder o erro; senão o cliente vê a conexão cair, e não o motivo.
 - [`upsert` altera o objeto](backend-upsert-altera-o-objeto.md): `upsert`, `insert` e `save` do TypeORM escrevem no objeto recebido; se ele continua em uso (constante, cache), passe uma cópia.
 
 ## Frontend
@@ -16,6 +17,7 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 
 ## Testes e banco
 
+- [Teste de navegador apagou dados](testes-navegador-apaga-dados-de-quem-usa.md): rode numa pilha separada (`docker compose -p movies-check`), nunca no app de quem usa, e apague só pelo `id` do que criou.
 - [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; o mesmo commit verde numa branch e vermelho em outra é interferência entre testes, não azar.
 
 ## Git e ferramentas
