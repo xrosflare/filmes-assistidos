@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { Movie, MovieSummary, User, Viewing, ViewingInput } from '../api/types'
+import type { Movie, MovieSummary, RecordingKind, User, Viewing, ViewingInput } from '../api/types'
 import { json } from './api'
 
 export const ANA: User = { id: 'u-ana', name: 'Ana Souza', username: 'ana', dev: false }
@@ -49,7 +49,10 @@ export const viewingOf = (movie: Movie, changes: Partial<Viewing> = {}): Viewing
   place: 'streaming',
   platform: 'Netflix',
   rating: 8.5,
+  review: null,
   createdAt: '2026-12-20T22:00:00.000Z',
+  audio: null,
+  video: null,
   movie,
   ...changes,
 })
@@ -96,7 +99,7 @@ export function fakeServer({
   const noContent = () => new Response(null, { status: 204 })
 
   function respond(method: string, url: URL, body: unknown): Response {
-    const [, , area, id] = url.pathname.split('/')
+    const [, , area, id, part, kind] = url.pathname.split('/')
     const route = `${method} ${url.pathname}`
 
     if (route === 'POST /api/auth/logout') {
@@ -128,6 +131,14 @@ export function fakeServer({
       state.viewings = [viewing, ...state.viewings]
       return json(201, viewing)
     }
+    if (part === 'recordings') {
+      const seconds = Number(url.searchParams.get('seconds'))
+      const recording = method === 'PUT' ? { id: `r-${nextId++}`, seconds } : null
+      state.viewings = state.viewings.map((item) =>
+        item.id === id ? { ...item, [kind as RecordingKind]: recording } : item,
+      )
+      return recording ? json(200, recording) : noContent()
+    }
     if (area === 'viewings' && method === 'PUT') {
       const viewing = { ...state.viewings.find((item) => item.id === id)!, ...(body as ViewingInput) }
       state.viewings = state.viewings.map((item) => (item.id === id ? viewing : item))
@@ -155,7 +166,7 @@ export function fakeServer({
       .filter(([, init]) => (init?.method ?? 'GET') === method)
       .map(([input, init]) => ({
         path: String(input),
-        body: typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined,
+        body: typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : (init?.body ?? undefined),
       }))
 
   return { state, calls }

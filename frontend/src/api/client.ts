@@ -1,4 +1,13 @@
-import type { Movie, MovieSearch, User, Viewing, ViewingInput } from './types'
+import type {
+  Movie,
+  MovieSearch,
+  NewRecording,
+  Recording,
+  RecordingKind,
+  User,
+  Viewing,
+  ViewingInput,
+} from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
 
@@ -46,6 +55,8 @@ export const apiActivity = {
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   json?: unknown
+  /** Um arquivo como corpo, no lugar do `json`. */
+  file?: Blob
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -57,10 +68,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 }
 
-async function send<T>(path: string, { json, headers, ...init }: RequestOptions): Promise<T> {
+async function send<T>(path: string, { json, file, headers, ...init }: RequestOptions): Promise<T> {
   const finalHeaders = new Headers(headers)
   finalHeaders.set('Accept', 'application/json')
   if (json !== undefined) finalHeaders.set('Content-Type', 'application/json')
+  if (file) finalHeaders.set('Content-Type', file.type)
 
   let response: Response
   try {
@@ -70,7 +82,7 @@ async function send<T>(path: string, { json, headers, ...init }: RequestOptions)
       // o manda sozinho, também para uma API em outra origem (VITE_API_URL).
       credentials: 'include',
       headers: finalHeaders,
-      body: json === undefined ? undefined : JSON.stringify(json),
+      body: json === undefined ? file : JSON.stringify(json),
     })
   } catch {
     throw new ApiError(0, 'Não foi possível conectar ao servidor. Verifique se a API está rodando.')
@@ -124,4 +136,16 @@ export const viewingsApi = {
     request<Viewing>('/viewings', { method: 'POST', json: { tmdbId, ...data } }),
   replace: (id: string, data: ViewingInput) => request<Viewing>(viewingPath(id), { method: 'PUT', json: data }),
   remove: (id: string) => request<void>(viewingPath(id), { method: 'DELETE' }),
+}
+
+const recordingPath = (viewingId: string, kind: RecordingKind) => `${viewingPath(viewingId)}/recordings/${kind}`
+
+export const recordingsApi = {
+  /** Endereço do arquivo, para o `src` do player. Regravar muda o id, e com ele o endereço. */
+  url: ({ id }: Recording) => apiUrl(`/recordings/${encodeURIComponent(id)}`),
+  /** Guarda no registro, no lugar da que houver do mesmo tipo. */
+  save: (viewingId: string, kind: RecordingKind, { blob, seconds }: NewRecording) =>
+    request<Recording>(`${recordingPath(viewingId, kind)}?seconds=${seconds}`, { method: 'PUT', file: blob }),
+  remove: (viewingId: string, kind: RecordingKind) =>
+    request<void>(recordingPath(viewingId, kind), { method: 'DELETE' }),
 }

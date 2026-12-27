@@ -44,11 +44,31 @@ export interface ViewingInput {
   platform: string | null
   /** Nota da pessoa: 0 a 10, de meio em meio. */
   rating: number
+  /** Crítica escrita, com as quebras de linha. */
+  review: string | null
+}
+
+export type RecordingKind = 'audio' | 'video'
+
+/** Uma crítica gravada que já está no servidor. */
+export interface Recording {
+  id: string
+  seconds: number
+}
+
+/** Uma crítica recém-gravada, ainda só neste navegador. */
+export interface NewRecording {
+  blob: Blob
+  /** Endereço temporário, para ouvir antes de salvar. Quem usa a gravação o libera. */
+  url: string
+  seconds: number
 }
 
 /** Uma vez que a pessoa viu um filme. Ver de novo é outro registro. */
 export interface Viewing extends ViewingInput {
   id: string
   createdAt: string
+  audio: Recording | null
+  video: Recording | null
   movie: Movie
 }

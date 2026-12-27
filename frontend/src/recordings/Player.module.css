@@ -1,0 +1,21 @@
+.audio {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* A caixa já nasce no formato da câmera: abrir o vídeo não empurra a página duas vezes. */
+.video {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 60vh;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  background: var(--chrome);
+}
+
+.failed {
+  color: var(--danger);
+  font-weight: 600;
+}

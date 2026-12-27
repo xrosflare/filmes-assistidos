@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json } from '../test/api'
-import { ApiError, authApi, moviesApi, onUnauthorized, viewingsApi } from './client'
+import { ApiError, authApi, moviesApi, onUnauthorized, recordingsApi, viewingsApi } from './client'
 
 function stubFetch(answer: () => Response | Promise<Response>) {
   const fetchMock = vi.fn<typeof fetch>(async () => answer())
@@ -8,7 +8,7 @@ function stubFetch(answer: () => Response | Promise<Response>) {
   return fetchMock
 }
 
-const input = { watchedOn: '2026-12-26', place: 'streaming', platform: 'Disney+', rating: 8.5 } as const
+const input = { watchedOn: '2026-12-26', place: 'streaming', platform: 'Disney+', rating: 8.5, review: null } as const
 
 afterEach(() => onUnauthorized(null))
 
@@ -40,6 +40,22 @@ describe('cliente da API', () => {
       'PUT /api/viewings/v1',
       'DELETE /api/viewings/v1',
     ])
+  })
+
+  it('manda a gravação como arquivo, com o formato dela', async () => {
+    const fetchMock = stubFetch(() => json(200, { id: 'r1', seconds: 42 }))
+    const blob = new Blob(['som'], { type: 'audio/mp4;codecs=mp4a.40.2' })
+
+    await expect(recordingsApi.save('v1', 'audio', { blob, seconds: 42, url: 'blob:x' })).resolves.toEqual({
+      id: 'r1',
+      seconds: 42,
+    })
+
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(`${init?.method} ${String(url)}`).toBe('PUT /api/viewings/v1/recordings/audio?seconds=42')
+    expect(init?.body).toBe(blob)
+    expect(new Headers(init?.headers).get('Content-Type')).toBe('audio/mp4;codecs=mp4a.40.2')
+    expect(recordingsApi.url({ id: 'r1', seconds: 42 })).toBe('/api/recordings/r1')
   })
 
   it('mostra a mensagem da API e tira o nome do campo das de validação', async () => {
