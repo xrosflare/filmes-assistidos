@@ -1,0 +1,88 @@
+# Filmes Assistidos em containers: banco, API e frontend.
+#
+#   Tudo:              docker compose up -d --build   -> http://localhost:8100
+#   Só o banco (dev):  docker compose up -d db
+#
+# As variáveis vêm do arquivo .env na raiz (copie de .env.example).
+#
+# Portas e nomes daqui são a faixa 2 da tabela "Portas e nomes de cada
+# aplicação", no INTEGRACAO.md da Central App (8100, 3020, 5452, 5193; prefixo
+# movies). As portas da Central (8080, 3000, 5432, 5173) nunca são usadas aqui.
+
+# Fixo para não depender do nome da pasta: com outro nome, volume e rede mudariam.
+name: movies
+
+services:
+  db:
+    build: ./database
+    container_name: movies-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-movies}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-movies}
+      POSTGRES_DB: ${DB_NAME:-movies}
+    ports:
+      - "${DB_PORT:-5452}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: movies-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Quem valida os usuários: PROD, a Central; DEV, ninguém (usuários fictícios).
+      # Sem .env vale PROD: um esquecimento nunca abre o app sem senha.
+      APP_ENV: ${APP_ENV:-PROD}
+      # Sem .env, assume produção. O .env.example liga o modo local (development).
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8100}
+      # O frontend (nginx) fica na frente da API: confia no IP repassado por ele.
+      TRUST_PROXY: "true"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-movies}
+      DB_PASSWORD: ${DB_PASSWORD:-movies}
+      DB_NAME: ${DB_NAME:-movies}
+      DB_SSL: "false"
+      # Sessão: tempo sem uso que a encerra e validade máxima.
+      SESSION_IDLE_TTL: ${SESSION_IDLE_TTL:-2h}
+      SESSION_ABSOLUTE_TTL: ${SESSION_ABSOLUTE_TTL:-12h}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
+      # Login pela Central. Em PROD, sem as credenciais a API não sobe e diz como gerar.
+      # Vazias aqui, e não obrigatórias (:?), para "up db" funcionar sem elas.
+      APP_URL: ${APP_URL:-http://localhost:8100}
+      CENTRAL_ISSUER: ${CENTRAL_ISSUER:-http://localhost:8080}
+      CENTRAL_CLIENT_ID: ${CENTRAL_CLIENT_ID:-}
+      CENTRAL_CLIENT_SECRET: ${CENTRAL_CLIENT_SECRET:-}
+      # Catálogo de filmes. Em PROD, sem as chaves a API não sobe e diz como gerar;
+      # em DEV, sem elas vale o catálogo de exemplo.
+      TMDB_TOKEN: ${TMDB_TOKEN:-}
+      OMDB_API_KEY: ${OMDB_API_KEY:-}
+      # A Central em http://localhost:8080 é a do computador, não a do container.
+      LOCALHOST_GATEWAY: ${LOCALHOST_GATEWAY:-host.docker.internal}
+    extra_hosts:
+      # No Docker Desktop o nome já existe; no Linux, não.
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${BACKEND_PORT:-3020}:3000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: movies-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-8100}:80"
+
+volumes:
+  pgdata:
