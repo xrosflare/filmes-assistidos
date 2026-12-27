@@ -6,12 +6,20 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
 import { numeric } from '../database/numeric.js';
 import { Movie } from '../movies/movie.entity.js';
+import { Recording } from '../recordings/recording.entity.js';
 import { User } from '../users/user.entity.js';
+
+export const VIEWING_NOT_FOUND = 'Registro não encontrado';
+
+/** Letras da crítica escrita. O mesmo limite do frontend. */
+export const REVIEW_LIMIT = 5000;
 
 /** Onde a pessoa assistiu. Só `streaming` tem plataforma. */
 export const PLACES = ['cinema', 'streaming', 'tv', 'other'] as const;
@@ -63,6 +71,13 @@ export class Viewing {
   /** Nota da pessoa: 0 a 10, de meio em meio. */
   @Column({ type: 'numeric', precision: 3, scale: 1, transformer: numeric })
   rating: number;
+
+  /** A crítica escrita. A gravada está em `recordings`. */
+  @Column({ type: 'varchar', length: REVIEW_LIMIT, nullable: true })
+  review: string | null;
+
+  @OneToMany(() => Recording, (recording) => recording.viewing)
+  recordings: Relation<Recording[]>;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

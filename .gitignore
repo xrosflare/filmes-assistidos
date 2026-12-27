@@ -5,6 +5,10 @@ node_modules/
 dist/
 build/
 coverage/
+
+# Críticas em áudio e vídeo da API fora do Docker (MEDIA_DIR)
+/backend/media/
+
 *.tsbuildinfo
 
 # Variáveis de ambiente (nunca versionar segredos)

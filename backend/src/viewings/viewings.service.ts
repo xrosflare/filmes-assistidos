@@ -2,14 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MoviesService } from '../movies/movies.service.js';
-import { Viewing } from './viewing.entity.js';
+import { RecordingsService } from '../recordings/recordings.service.js';
+import { Viewing, VIEWING_NOT_FOUND } from './viewing.entity.js';
 import { toViewingResponse, type ViewingResponse } from './viewing.response.js';
 import type {
   CreateViewingDto,
   ReplaceViewingDto,
 } from './viewings.schemas.js';
-
-export const VIEWING_NOT_FOUND = 'Registro não encontrado';
 
 /**
  * Os filmes que cada pessoa viu. Todo método recebe o dono e filtra por ele: o
@@ -20,13 +19,14 @@ export class ViewingsService {
   constructor(
     @InjectRepository(Viewing) private readonly viewings: Repository<Viewing>,
     private readonly movies: MoviesService,
+    private readonly recordings: RecordingsService,
   ) {}
 
   /** Do mais recente ao mais antigo. */
   async findAll(userId: string): Promise<ViewingResponse[]> {
     const viewings = await this.viewings.find({
       where: { userId },
-      relations: { movie: true },
+      relations: { movie: true, recordings: true },
       order: { watchedOn: 'DESC', createdAt: 'DESC' },
     });
     return viewings.map(toViewingResponse);
@@ -34,7 +34,7 @@ export class ViewingsService {
 
   async create(
     userId: string,
-    { tmdbId, watchedOn, place, platform, rating }: CreateViewingDto,
+    { tmdbId, watchedOn, place, platform, rating, review }: CreateViewingDto,
   ): Promise<ViewingResponse> {
     // Antes do registro: ele aponta para o filme guardado no banco.
     const movie = await this.movies.get(tmdbId);
@@ -46,6 +46,7 @@ export class ViewingsService {
         place,
         platform,
         rating,
+        review,
       }),
     );
     viewing.movie = movie;
@@ -55,16 +56,16 @@ export class ViewingsService {
   async replace(
     userId: string,
     id: string,
-    { watchedOn, place, platform, rating }: ReplaceViewingDto,
+    { watchedOn, place, platform, rating, review }: ReplaceViewingDto,
   ): Promise<ViewingResponse> {
     const { affected } = await this.viewings.update(
       { id, userId },
-      { watchedOn, place, platform, rating },
+      { watchedOn, place, platform, rating, review },
     );
     const viewing = affected
       ? await this.viewings.findOne({
           where: { id, userId },
-          relations: { movie: true },
+          relations: { movie: true, recordings: true },
         })
       : null;
     if (!viewing) throw new NotFoundException(VIEWING_NOT_FOUND);
@@ -72,7 +73,10 @@ export class ViewingsService {
   }
 
   async remove(userId: string, id: string): Promise<void> {
+    // Excluído o registro, o banco esquece os arquivos: anota antes, apaga depois.
+    const files = await this.recordings.filesOf(userId, id);
     const { affected } = await this.viewings.delete({ id, userId });
     if (!affected) throw new NotFoundException(VIEWING_NOT_FOUND);
+    await this.recordings.removeFiles(files);
   }
 }

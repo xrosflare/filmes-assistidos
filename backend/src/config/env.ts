@@ -138,6 +138,13 @@ const baseEnvSchema = databaseEnvSchema.extend({
 
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
 
+  /** Pasta das críticas em áudio e vídeo. Relativa, conta de onde a API roda. */
+  MEDIA_DIR: z
+    .string()
+    .trim()
+    .default('')
+    .transform((dir) => dir || 'media'),
+
   /** Busca e dados dos filmes (TMDB). */
   TMDB_TOKEN: optional(z.string().trim().min(1)),
   /** Notas do IMDb e do Rotten Tomatoes (OMDb). */

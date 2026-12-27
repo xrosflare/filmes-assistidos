@@ -22,7 +22,17 @@ describe('validateEnv', () => {
       CORS_ORIGINS: ['http://localhost:5193'],
       SESSION_IDLE_TTL: '2h',
       SESSION_ABSOLUTE_TTL: '12h',
+      MEDIA_DIR: 'media',
     });
+  });
+
+  it('com MEDIA_DIR vazia, as gravações vão para a pasta padrão', () => {
+    expect(validateEnv({ ...required, MEDIA_DIR: ' ' }).MEDIA_DIR).toBe(
+      'media',
+    );
+    expect(validateEnv({ ...required, MEDIA_DIR: '/dados' }).MEDIA_DIR).toBe(
+      '/dados',
+    );
   });
 
   it('recusa configuração sem os dados do banco', () => {

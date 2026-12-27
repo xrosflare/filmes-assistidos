@@ -5,6 +5,7 @@ import { AppModule } from './app.module.js';
 import { configureApp } from './app.setup.js';
 import type { Env } from './config/env.js';
 import { MoviesRefresher } from './movies/movies.refresher.js';
+import { RecordingsCleaner } from './recordings/recordings.cleaner.js';
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule);
 configureApp(app);
@@ -13,3 +14,4 @@ const config = app.get<ConfigService<Env, true>>(ConfigService);
 await app.listen(config.get('PORT', { infer: true }));
 
 app.get(MoviesRefresher).start();
+app.get(RecordingsCleaner).start();
