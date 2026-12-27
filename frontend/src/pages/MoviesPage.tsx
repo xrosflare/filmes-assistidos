@@ -58,11 +58,11 @@ export function MoviesPage() {
           viewing={dialog.viewing}
           today={today}
           watched={timesWatched(dialog.movie.tmdbId)}
-          onSave={async (movie, input, id) => {
-            const saved = await save(movie, input, id)
+          onSave={async (request) => {
+            const saved = await save(request)
             setFreshId(saved.id)
             // Registrado: a busca se fecha, e o filme aparece na lista.
-            if (!id) setQuery('')
+            if (!dialog.viewing) setQuery('')
           }}
           onRemove={remove}
           onClose={() => setDialog(null)}

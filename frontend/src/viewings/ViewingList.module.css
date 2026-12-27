@@ -74,6 +74,21 @@
   gap: 0.375rem;
 }
 
+/* A crítica corre embaixo dos dados, ao lado do pôster. */
+.review {
+  grid-area: 2 / 2 / auto / -1;
+  align-self: start;
+}
+
+.viewing:has(> .review) {
+  grid-template-rows: auto 1fr;
+}
+
+.viewing:has(> .review) .poster {
+  grid-row: 1 / span 2;
+  align-self: start;
+}
+
 /* Acabou de ser salvo: o sinal da pessoa corre do zero até a nota. */
 .viewing[data-fresh] .scores [data-mark='yours'][style] {
   animation: score-run 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards;
@@ -99,6 +114,18 @@
     grid-area: 2 / 2 / auto / span 2;
     max-width: 26rem;
   }
+
+  .review {
+    grid-area: 3 / 2 / auto / -1;
+  }
+
+  .viewing:has(> .review) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .viewing:has(> .review) .poster {
+    grid-row: 1 / span 3;
+  }
 }
 
 /* No celular as notas ocupam a largura toda, embaixo do pôster. */
@@ -108,13 +135,22 @@
     gap: 0.875rem;
   }
 
-  .poster {
+  .viewing:has(> .review) {
+    grid-template-rows: none;
+  }
+
+  .poster,
+  .viewing:has(> .review) .poster {
     grid-row: auto;
   }
 
   .scores {
     grid-area: auto / 1 / auto / span 2;
     max-width: none;
+  }
+
+  .review {
+    grid-area: auto / 1 / auto / span 2;
   }
 
   .edit {

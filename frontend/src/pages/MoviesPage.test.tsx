@@ -140,7 +140,7 @@ describe('Registrar um filme', () => {
     expect(calls('POST')).toEqual([
       {
         path: '/api/viewings',
-        body: { tmdbId: 1, watchedOn: TODAY, place: 'streaming', platform: 'Disney+', rating: 9.5 },
+        body: { tmdbId: 1, watchedOn: TODAY, place: 'streaming', platform: 'Disney+', rating: 9.5, review: null },
       },
     ])
     expect(toasts()[0]).toHaveAttribute('data-kind', 'success')
@@ -376,7 +376,7 @@ describe('Editar e excluir', () => {
     expect(calls('PUT')).toEqual([
       {
         path: `/api/viewings/${seen.id}`,
-        body: { watchedOn: '2026-12-01', place: 'streaming', platform: 'Looke', rating: 10 },
+        body: { watchedOn: '2026-12-01', place: 'streaming', platform: 'Looke', rating: 10, review: null },
       },
     ])
     expect(toasts()[0]).toHaveTextContent('Registro de “Zero” atualizado.')

@@ -114,6 +114,26 @@
   border-color: var(--danger);
 }
 
+/* Cresce com o texto onde o navegador sabe; nos outros, a pessoa puxa a borda. */
+.text {
+  min-height: 7rem;
+  max-height: 24rem;
+  line-height: 1.5;
+  resize: vertical;
+  field-sizing: content;
+}
+
+/* A crítica é opcional: uma linha separa o que é preciso do que é a gosto. O título
+   fica sobre ela. */
+.review {
+  gap: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.review > legend {
+  padding-right: 0.75rem;
+}
+
 .date {
   max-width: 14rem;
 }

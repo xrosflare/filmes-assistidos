@@ -1,10 +1,12 @@
-import type { Viewing } from '../api/types'
+import { useState } from 'react'
+import type { RecordingKind, Viewing } from '../api/types'
 import { formatDay, formatFullDay, formatMonth, monthOf } from '../lib/calendar'
 import { capitalize, times } from '../lib/text'
 import { Poster } from '../movies/Poster'
 import { ScoreLine, Scores } from '../movies/Scores'
 import { placeArt, whereText } from './places'
 import styles from './ViewingList.module.css'
+import { ViewingReview } from './ViewingReview'
 
 interface ViewingListProps {
   /** Do mais recente ao mais antigo. */
@@ -28,6 +30,9 @@ function byMonth(viewings: Viewing[]): { month: string; items: Viewing[] }[] {
 
 /** Os filmes que a pessoa viu, mês a mês. */
 export function ViewingList({ viewings, timesWatched, freshId, onEdit }: ViewingListProps) {
+  // Uma gravação aberta por vez: abrir outra fecha a que estava tocando.
+  const [playing, setPlaying] = useState<{ id: string; kind: RecordingKind } | null>(null)
+
   return byMonth(viewings).map(({ month, items }) => (
     <section key={month} className={styles.month} aria-labelledby={`mes-${month}`}>
       <h2 id={`mes-${month}`} className={styles.heading}>
@@ -60,6 +65,12 @@ export function ViewingList({ viewings, timesWatched, freshId, onEdit }: Viewing
                 <Scores yours={rating} scores={movie} />
                 <ScoreLine yours={rating} scores={movie} />
               </div>
+              <ViewingReview
+                className={styles.review}
+                viewing={viewing}
+                playing={playing?.id === id ? playing.kind : null}
+                onPlay={(kind) => setPlaying(kind && { id, kind })}
+              />
               <button
                 type="button"
                 className={`button button-outline ${styles.edit}`}
