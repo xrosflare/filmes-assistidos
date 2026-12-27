@@ -1,0 +1,147 @@
+# CI do Filmes Assistidos: confere cada push e cada pull request.
+#
+# Não precisa de servidor nem segredo: roda nas máquinas do GitHub, com um
+# PostgreSQL descartável. As etapas seguem o checklist do TESTES.md e ainda
+# sobem as imagens Docker como em produção.
+#
+# A proteção da main e da develop exige estes jobs pelo nome: ao renomear um,
+# atualize .github/rulesets/branches.json e a regra no GitHub.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main, develop]
+
+# Só leitura: o CI não publica nada nem mexe no repositório.
+permissions:
+  contents: read
+
+# Um push novo na mesma branch (ou no mesmo PR) cancela a execução anterior.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Mesma versão das imagens Docker (node:24-alpine).
+  NODE_VERSION: 24
+
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: backend
+            name: Backend (lint, unitários, build)
+          - project: frontend
+            name: Frontend (lint, testes, build)
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Backend e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Banco descartável do próprio CI: nada disto é configuração de produção.
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5452
+      DB_USER: movies
+      DB_PASSWORD: movies
+      DB_NAME: movies
+      # A Central, o TMDB e o OMDb dos e2e são falsos e ficam em memória
+      # (backend/test/central.ts e catalog.ts).
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Sobe o PostgreSQL do projeto (database/Dockerfile)
+        run: docker compose up --detach --wait db
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - name: Testes e2e (aplicam as migrations antes)
+        run: npm run test:e2e
+        working-directory: backend
+      - name: Logs do banco, se algo falhou
+        if: failure()
+        run: docker compose logs db
+
+  docker:
+    name: Docker (imagens e teste de fumaça)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Sobe como em produção, com credenciais de mentira e nenhuma Central no ar.
+      # O APP_ENV fica de fora de propósito: sem ele tem que valer PROD.
+      NODE_ENV: production
+      APP_URL: http://localhost:8100
+      CENTRAL_ISSUER: http://localhost:8080
+      CENTRAL_CLIENT_ID: movies-ci
+      CENTRAL_CLIENT_SECRET: segredo-descartavel-do-ci
+      TMDB_TOKEN: chave-de-mentira-do-ci
+      OMDB_API_KEY: chave-de-mentira-do-ci
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Constrói as imagens (db, backend, frontend)
+        run: docker compose build
+      - name: Sobe tudo e espera os healthchecks
+        run: docker compose up --detach --wait --wait-timeout 180
+      - name: Teste de fumaça pelo nginx (http://localhost:8100)
+        run: |
+          set -euo pipefail
+          site=http://localhost:8100
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          target() { curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' "$@"; }
+          # A API responde pelo proxy /api do nginx; o site e a rota do React
+          # Router (fallback da SPA), pelo index.html.
+          curl --fail --silent --show-error "$site/api/health" | grep -q '"status":"ok"'
+          curl --fail --silent --show-error "$site/" | grep -q '<div id="root">'
+          curl --fail --silent --show-error "$site/saiu" | grep -q '<div id="root">'
+          # Rota protegida sem sessão: 401.
+          test "$(status "$site/api/viewings")" = 401
+          # A entrada sem senha do modo DEV não existe.
+          test "$(status "$site/api/auth/dev/users")" = 404
+          # Sem a Central ninguém entra: a pessoa vai para a página que explica.
+          test "$(target "$site/api/auth/oidc/central/login")" = "302 $site/nao-entrou?motivo=central"
+          # O aviso de saída vem de um servidor, sem Origin: passa pelo nginx e pela
+          # proteção contra CSRF (não é 403). Sem a Central não há como conferir a
+          # assinatura, então ele não é aceito: 503, nunca 204.
+          test "$(status --request POST --data 'logout_token=falso' "$site/api/auth/backchannel-logout")" = 503
+          # POST do próprio site passa pela proteção contra CSRF; o de outra origem, não.
+          test "$(status --request POST --header "Origin: $site" \
+            --header 'Sec-Fetch-Site: same-origin' "$site/api/auth/logout")" = 200
+          test "$(status --request POST --header 'Origin: https://malicioso.exemplo.com' \
+            --header 'Sec-Fetch-Site: cross-site' "$site/api/auth/logout")" = 403
+      - name: Logs dos containers, se algo falhou
+        if: failure()
+        run: docker compose logs
+      - name: Derruba os containers
+        if: always()
+        run: docker compose down --volumes
