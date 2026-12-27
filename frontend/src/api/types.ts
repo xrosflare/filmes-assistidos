@@ -1,0 +1,54 @@
+/** Quem está na sessão, com os dados que vieram da Central (ou da lista do modo DEV). */
+export interface User {
+  id: string
+  name: string
+  username: string | null
+  /** Usuário fictício: a API está com `APP_ENV=DEV`, sem a Central. */
+  dev: boolean
+}
+
+/** Um filme na lista da busca, ainda sem as notas. */
+export interface MovieSummary {
+  tmdbId: number
+  title: string
+  /** Só quando é diferente do título em português. */
+  originalTitle: string | null
+  year: number | null
+  posterUrl: string | null
+}
+
+/** As notas de fora. `null`: o site não tem nota para o filme. */
+export interface PublicScores {
+  /** 0 a 10 */
+  imdbRating: number | null
+  /** 0 a 100 (%) */
+  rottenTomatoes: number | null
+}
+
+export interface Movie extends MovieSummary, PublicScores {}
+
+export interface MovieSearch {
+  /** Catálogo de exemplo (modo DEV sem as chaves): os filmes são inventados. */
+  sample: boolean
+  results: MovieSummary[]
+}
+
+/** Os mesmos de PLACES, no backend. O nome e o desenho de cada um estão em viewings/places.ts. */
+export type Place = 'cinema' | 'streaming' | 'tv' | 'other'
+
+export interface ViewingInput {
+  /** `AAAA-MM-DD`, no calendário da pessoa. */
+  watchedOn: string
+  place: Place
+  /** Só em `streaming`; nos outros lugares, `null`. */
+  platform: string | null
+  /** Nota da pessoa: 0 a 10, de meio em meio. */
+  rating: number
+}
+
+/** Uma vez que a pessoa viu um filme. Ver de novo é outro registro. */
+export interface Viewing extends ViewingInput {
+  id: string
+  createdAt: string
+  movie: Movie
+}

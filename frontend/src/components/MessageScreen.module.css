@@ -1,0 +1,76 @@
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  padding: 0.875rem clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.theme {
+  justify-self: end;
+}
+
+.main {
+  display: grid;
+  align-content: center;
+  justify-self: center;
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+  width: min(100%, 44rem);
+}
+
+/* A tela do cinema com o título do filme, na proporção do CinemaScope. */
+.screen {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2.39;
+  padding: 1rem;
+  background: var(--poster-plum);
+  color: var(--poster-light);
+  font-size: clamp(1.25rem, 6.4vw, 3.25rem);
+  font-stretch: var(--wide);
+  font-weight: 850;
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+/* A luz vem antes do título, como nos avisos: depois dele, num título de duas
+   linhas, ela sobraria sozinha embaixo. */
+.title {
+  display: flex;
+  gap: 0.75rem;
+  font-size: clamp(1.375rem, 5vw, 1.875rem);
+  font-stretch: var(--wide);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.lamp {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  /* No meio da primeira linha do título. */
+  margin-top: calc(0.6em - 0.375rem);
+  border-radius: 50%;
+}
+
+.lamp[data-lamp='ok'] {
+  background: var(--ok-mark);
+  box-shadow: 0 0 6px var(--ok-glow);
+}
+
+.lamp[data-lamp='attention'] {
+  background: var(--attention);
+  box-shadow: 0 0 6px var(--attention-glow);
+}
+
+.lamp[data-lamp='danger'] {
+  background: var(--danger);
+}
