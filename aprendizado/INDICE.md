@@ -1,0 +1,23 @@
+# Índice de aprendizado
+
+Uma regra por linha. Abra a lição (em `aprendizado/`) quando a tarefa mexer
+naquela área. Como registrar uma nova: [README.md](README.md).
+
+## Backend
+
+- [`Object.assign` perde o tipo](backend-object-assign-perde-o-tipo.md): no máximo três fontes; e rode o build depois de todo ajuste, porque nem o Vitest nem o lint conferem os tipos.
+- [`upsert` altera o objeto](backend-upsert-altera-o-objeto.md): `upsert`, `insert` e `save` do TypeORM escrevem no objeto recebido; se ele continua em uso (constante, cache), passe uma cópia.
+
+## Frontend
+
+- [Safari e cookie Secure no localhost](frontend-safari-cookie-secure-localhost.md): o WebKit não guarda a sessão em `http://localhost`; teste nele por HTTPS e não afrouxe o cookie.
+- [Desenho torto passa na medição](frontend-medida-nao-ve-desenho-torto.md): olhe as fotos e meça as peças que precisam bater uma com a outra, não só cada uma contra a tela.
+- [Trava de ida e volta no login](frontend-trava-de-ida-e-volta-no-login.md): para saber se a pessoa voltou da Central, use a marca no endereço (`#entrou`), não o tempo; percorra também os caminhos de quem desiste no meio.
+
+## Testes e banco
+
+- [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; o mesmo commit verde numa branch e vermelho em outra é interferência entre testes, não azar.
+
+## Git e ferramentas
+
+- [Teste de fumaça antes do CI](ferramentas-teste-de-fumaca-antes-do-ci.md): mudou o passo do Docker no `ci.yml`, rode o trecho aqui com as variáveis do job antes de enviar; no CI não há Central no ar.
