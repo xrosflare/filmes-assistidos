@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATALOG_TIMEOUT_MS } from './catalog.fetch.js';
+import { fetchCatalog } from './catalog.fetch.js';
 import type { Ratings } from './movie-catalog.js';
 
 const API = 'https://www.omdbapi.com/';
@@ -33,12 +33,11 @@ export class OmdbClient {
     const search = new URLSearchParams({ i: imdbId, apikey: this.apiKey });
     let response: Response;
     try {
-      response = await this.fetch(`${API}?${search.toString()}`, {
-        headers: { accept: 'application/json' },
-        signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS),
+      response = await fetchCatalog(this.fetch, `${API}?${search.toString()}`, {
+        accept: 'application/json',
       });
-    } catch {
-      throw new Error('o OMDb não respondeu');
+    } catch (error) {
+      throw new Error(`o OMDb não respondeu: ${(error as Error).message}`);
     }
     if (response.status === 401) {
       throw new Error(
