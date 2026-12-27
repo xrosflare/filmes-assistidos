@@ -1,0 +1,63 @@
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 2px;
+  background: var(--line);
+  object-fit: cover;
+}
+
+/* Pôster de letras: o tamanho acompanha a largura dele, da miniatura à busca. */
+.poster[data-tone] {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.poster[data-tone='plum'] {
+  background: var(--poster-plum);
+  color: var(--poster-light);
+}
+
+.poster[data-tone='silver'] {
+  background: var(--poster-silver);
+  color: var(--poster-dark);
+}
+
+.poster[data-tone='print'] {
+  background: var(--poster-print);
+  color: var(--poster-light);
+}
+
+.lettering {
+  position: absolute;
+  inset: 5cqi 8cqi auto;
+  /* Corta por linha inteira, e a folga no alto guarda os acentos das maiúsculas. */
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  padding-top: 0.14em;
+  font-size: 21cqi;
+  font-stretch: 62%;
+  font-weight: 850;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+/* Título longo: letra menor, para as palavras não quebrarem no meio. */
+.lettering[data-long='true'] {
+  -webkit-line-clamp: 8;
+  font-size: 15cqi;
+}
+
+.year {
+  position: absolute;
+  bottom: 7cqi;
+  left: 8cqi;
+  font-size: 11cqi;
+  font-stretch: var(--wide);
+  font-weight: 600;
+  line-height: 1;
+}

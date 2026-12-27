@@ -1,0 +1,120 @@
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.scores dt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-stretch: var(--condensed);
+  line-height: 1.2;
+}
+
+.scores dd {
+  margin: 0;
+}
+
+/* Os nomes podem ter duas linhas: os números continuam alinhados embaixo. */
+.scores > div {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  align-items: end;
+  row-gap: 0.125rem;
+}
+
+.value {
+  font-size: 1.5rem;
+  font-stretch: var(--wide);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.yours {
+  color: var(--yours);
+  font-weight: 850;
+}
+
+.scores[data-size='lg'] .value {
+  font-size: clamp(1.625rem, 7vw, 2.25rem);
+}
+
+.without {
+  color: var(--muted);
+  font-stretch: var(--condensed);
+  line-height: 1.65rem;
+}
+
+/* Os três sinais: a pessoa é um disco; o IMDb aponta de cima, e o Rotten Tomatoes,
+   de baixo, para os dois aparecerem mesmo com a mesma nota. */
+[data-mark] {
+  flex: none;
+  display: inline-block;
+}
+
+[data-mark='yours'] {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--yours);
+}
+
+[data-mark='imdb'],
+[data-mark='rotten'] {
+  width: 0.625rem;
+  height: 0.5rem;
+  background: var(--ink);
+}
+
+[data-mark='imdb'] {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+[data-mark='rotten'] {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* A régua. `--thumb` é a largura do sinal da pessoa: em 0 e em 10 ele fica inteiro
+   dentro dela, na mesma conta que o navegador faz com o botão do `range`. */
+.line {
+  --thumb: 0.875rem;
+  position: relative;
+  height: 1.875rem;
+}
+
+.line::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.mark {
+  position: absolute;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  translate: -50% 0;
+}
+
+.line .mark[data-mark='yours'] {
+  top: calc(50% - var(--thumb) / 2);
+  width: var(--thumb);
+  height: var(--thumb);
+}
+
+.mark[data-mark='imdb'] {
+  top: 0;
+}
+
+.mark[data-mark='rotten'] {
+  bottom: 0;
+}

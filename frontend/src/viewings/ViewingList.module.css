@@ -1,0 +1,123 @@
+.month {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.heading {
+  font-size: var(--text-md);
+  font-stretch: var(--wide);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.viewing {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 21rem) auto;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.about {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: clamp(1.125rem, 2.4vw, 1.625rem);
+  font-stretch: var(--wide);
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Os dados, condensados como os créditos no pé de um pôster. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.125rem;
+  color: var(--muted);
+  font-stretch: var(--condensed);
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.place svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.again {
+  color: var(--yours);
+  font-weight: 650;
+}
+
+.scores {
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* Acabou de ser salvo: o sinal da pessoa corre do zero até a nota. */
+.viewing[data-fresh] .scores [data-mark='yours'][style] {
+  animation: score-run 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards;
+}
+
+@keyframes score-run {
+  from {
+    left: calc(var(--thumb) / 2);
+  }
+}
+
+@media (max-width: 62rem) {
+  .viewing {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .poster {
+    grid-row: span 2;
+  }
+
+  .scores {
+    grid-area: 2 / 2 / auto / span 2;
+    max-width: 26rem;
+  }
+}
+
+/* No celular as notas ocupam a largura toda, embaixo do pôster. */
+@media (max-width: 34rem) {
+  .viewing {
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .poster {
+    grid-row: auto;
+  }
+
+  .scores {
+    grid-area: auto / 1 / auto / span 2;
+    max-width: none;
+  }
+
+  .edit {
+    grid-column: 1 / span 2;
+  }
+}

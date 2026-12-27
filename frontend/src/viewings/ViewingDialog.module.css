@@ -1,0 +1,162 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  display: grid;
+  gap: 1.75rem;
+  padding: 1.25rem clamp(1rem, 4vw, 1.5rem);
+  overflow-y: auto;
+}
+
+.movie {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  color: var(--muted);
+  font-stretch: var(--condensed);
+  overflow-wrap: anywhere;
+}
+
+.watched {
+  color: var(--yours);
+  font-weight: 650;
+}
+
+.field {
+  display: grid;
+  gap: 0.625rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field > legend,
+.field > label {
+  padding: 0;
+  font-weight: 700;
+}
+
+/* A `legend` fica fora da grade: o espaço até as opções é dela. */
+.field > legend {
+  margin-bottom: 0.625rem;
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.option {
+  /* Prende aqui o campo escondido: sem isso, focá-lo rola a janela até o topo. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.places .option {
+  flex-direction: column;
+  min-height: 4.5rem;
+  padding-inline: 0.5rem;
+}
+
+.option svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.option:hover {
+  border-color: var(--ink);
+}
+
+/* Escolhida: verde, como tudo que está selecionado no app. */
+.option:has(:checked) {
+  border-color: var(--ok-mark);
+  box-shadow: inset 0 -4px 0 var(--ok-mark);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--sheet);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.date {
+  max-width: 14rem;
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.remove {
+  margin-right: auto;
+}
+
+.confirm {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+@media (max-width: 32rem) {
+  .places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .places .option {
+    flex-direction: row;
+    min-height: 3rem;
+  }
+
+  .footer > button {
+    flex: 1 1 auto;
+  }
+}
