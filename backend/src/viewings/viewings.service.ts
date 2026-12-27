@@ -1,0 +1,78 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { MoviesService } from '../movies/movies.service.js';
+import { Viewing } from './viewing.entity.js';
+import { toViewingResponse, type ViewingResponse } from './viewing.response.js';
+import type {
+  CreateViewingDto,
+  ReplaceViewingDto,
+} from './viewings.schemas.js';
+
+export const VIEWING_NOT_FOUND = 'Registro não encontrado';
+
+/**
+ * Os filmes que cada pessoa viu. Todo método recebe o dono e filtra por ele: o
+ * registro de outra pessoa responde 404, como se não existisse.
+ */
+@Injectable()
+export class ViewingsService {
+  constructor(
+    @InjectRepository(Viewing) private readonly viewings: Repository<Viewing>,
+    private readonly movies: MoviesService,
+  ) {}
+
+  /** Do mais recente ao mais antigo. */
+  async findAll(userId: string): Promise<ViewingResponse[]> {
+    const viewings = await this.viewings.find({
+      where: { userId },
+      relations: { movie: true },
+      order: { watchedOn: 'DESC', createdAt: 'DESC' },
+    });
+    return viewings.map(toViewingResponse);
+  }
+
+  async create(
+    userId: string,
+    { tmdbId, watchedOn, place, platform, rating }: CreateViewingDto,
+  ): Promise<ViewingResponse> {
+    // Antes do registro: ele aponta para o filme guardado no banco.
+    const movie = await this.movies.get(tmdbId);
+    const viewing = await this.viewings.save(
+      this.viewings.create({
+        userId,
+        movieId: movie.tmdbId,
+        watchedOn,
+        place,
+        platform,
+        rating,
+      }),
+    );
+    viewing.movie = movie;
+    return toViewingResponse(viewing);
+  }
+
+  async replace(
+    userId: string,
+    id: string,
+    { watchedOn, place, platform, rating }: ReplaceViewingDto,
+  ): Promise<ViewingResponse> {
+    const { affected } = await this.viewings.update(
+      { id, userId },
+      { watchedOn, place, platform, rating },
+    );
+    const viewing = affected
+      ? await this.viewings.findOne({
+          where: { id, userId },
+          relations: { movie: true },
+        })
+      : null;
+    if (!viewing) throw new NotFoundException(VIEWING_NOT_FOUND);
+    return toViewingResponse(viewing);
+  }
+
+  async remove(userId: string, id: string): Promise<void> {
+    const { affected } = await this.viewings.delete({ id, userId });
+    if (!affected) throw new NotFoundException(VIEWING_NOT_FOUND);
+  }
+}
