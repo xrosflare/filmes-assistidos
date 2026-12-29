@@ -1,4 +1,4 @@
-# CI do Filmes Assistidos: confere cada push e cada pull request.
+# CI do Minha Coleção: confere cada push e cada pull request.
 #
 # Não precisa de servidor nem segredo: roda nas máquinas do GitHub, com um
 # PostgreSQL descartável. As etapas seguem o checklist do TESTES.md e ainda

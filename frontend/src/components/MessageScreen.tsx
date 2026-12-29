@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { APP_NAME } from '../lib/appName'
 import styles from './MessageScreen.module.css'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -24,7 +25,7 @@ export function MessageScreen({ title, lamp, children }: MessageScreenProps) {
         <ThemeToggle />
       </div>
       <main className={styles.main}>
-        <p className={styles.screen}>Filmes Assistidos</p>
+        <p className={styles.screen}>{APP_NAME}</p>
         <div className={styles.message}>
           <h1 className={styles.title}>
             <span className={styles.lamp} data-lamp={lamp} title={LAMP_HINTS[lamp]} aria-hidden="true" />

@@ -1,4 +1,4 @@
-# API do Filmes Assistidos (NestJS).
+# API do Minha Coleção (NestJS).
 # Build:  docker build -t movies-backend ./backend
 # Rodar:  use o docker-compose.yml da raiz (ele passa as variáveis de ambiente).
 

@@ -3,6 +3,7 @@ import type { User } from '../api/types'
 import { useApiBusy } from '../api/useApiBusy'
 import { CENTRAL_URL } from '../auth/central'
 import { useAuth } from '../auth/context'
+import { APP_NAME } from '../lib/appName'
 import { Credits } from './Credits'
 import { ThemeToggle } from './ThemeToggle'
 import { useHeaderBottom } from './useHeaderBottom'
@@ -30,7 +31,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
   return (
     <>
       <header ref={setHeader} className={styles.header}>
-        <p className={styles.wordmark}>Filmes Assistidos</p>
+        <p className={styles.wordmark}>{APP_NAME}</p>
         <div className={styles.account}>
           <ThemeToggle />
           <span className={styles.userName}>{user.name}</span>

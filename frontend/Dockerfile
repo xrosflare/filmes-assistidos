@@ -1,4 +1,4 @@
-# Frontend do Filmes Assistidos (React + Vite), servido pelo nginx.
+# Frontend do Minha Coleção (React + Vite), servido pelo nginx.
 # Build:  docker build -t movies-frontend ./frontend
 # O nginx serve os arquivos estáticos e encaminha /api para o serviço "backend".
 

@@ -1,4 +1,4 @@
-# Banco de dados do Filmes Assistidos (PostgreSQL).
+# Banco de dados do Minha Coleção (PostgreSQL).
 # As tabelas NÃO são criadas aqui: o backend aplica as migrations ao iniciar.
 # Usuário, senha e nome do banco vêm das variáveis POSTGRES_* (docker-compose.yml).
 FROM postgres:17-alpine
