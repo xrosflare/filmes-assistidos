@@ -8,6 +8,9 @@
   --ink: #211b26;
   --muted: #5f5868;
   --line: #cfcad6;
+  /* Folha de livro: clara nos dois temas. */
+  --paper: #ffffff;
+  --paper-line: #cfcad6;
   --accent: #9c1b7a;
   --accent-hover: #7f1263;
   --on-accent: #ffffff;
@@ -75,6 +78,8 @@
   --ink: #f2eef5;
   --muted: #b5abc1;
   --line: #4b4056;
+  --paper: #ddd6e3;
+  --paper-line: #a096ad;
   --accent: #b5278f;
   --accent-hover: #c73aa1;
   --yours: #f28be8;

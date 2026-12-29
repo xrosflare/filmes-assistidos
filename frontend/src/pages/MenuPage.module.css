@@ -6,14 +6,6 @@
   padding: clamp(1rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
 }
 
-.title {
-  font-size: clamp(1.625rem, 6.2vw, 3.25rem);
-  font-stretch: var(--wide);
-  font-weight: 850;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
 .menu {
   container-type: inline-size;
 }
@@ -53,7 +45,8 @@
   text-decoration: none;
 }
 
-.section[href]:hover {
+.section[href]:hover,
+[data-active] > .section[href] {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
@@ -73,6 +66,12 @@
 
 .section:disabled .cover {
   filter: saturate(0.45) brightness(0.65);
+  transition: filter 200ms ease;
+}
+
+/* A do título clareia um pouco: liga a frase ao cartão, sobretudo onde não há mouse. */
+[data-active] > .section:disabled .cover {
+  filter: saturate(0.8) brightness(0.85);
 }
 
 .text {

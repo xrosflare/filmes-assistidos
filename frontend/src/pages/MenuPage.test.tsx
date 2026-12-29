@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { fakeMedia } from '../test/media'
 import { json } from '../test/api'
 import { fakeServer, TRAIN, viewingOf } from '../test/movies'
+import { fakePhone } from '../test/screen'
 
 vi.mock('../lib/leave')
 
@@ -141,6 +142,81 @@ describe('Capas no fundo dos cartões', () => {
     await user.click(sections().getByRole('link', { name: 'Início' }))
 
     await waitFor(() => expect(covers()[0]).toContain('depois.jpg'))
+  })
+})
+
+describe('Título que se completa', () => {
+  const title = () => screen.getByRole('heading', MENU)
+  /** O efeito em andamento, pela seção dele. */
+  const effect = () => title().querySelector('[data-effect]')?.getAttribute('data-effect') ?? null
+  const card = (name: string) => sections().getByText(name)
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it.each([
+    ['Filmes', 'O que você assistiu?', 'movies'],
+    ['Animes', 'O que você assistiu?', 'anime'],
+    ['Livros', 'O que você leu?', 'books'],
+  ])('com o mouse em %s, vira "%s", com o efeito da seção', async (name, text, id) => {
+    fakeServer()
+    const user = await open()
+    expect(title()).toHaveTextContent(/^O que você…$/)
+    expect(effect()).toBeNull()
+
+    await user.hover(card(name))
+    expect(title()).toHaveTextContent(text)
+    expect(effect()).toBe(id)
+
+    await user.unhover(card(name))
+    expect(title()).toHaveTextContent(/^O que você…$/)
+  })
+
+  it('pelo teclado, o foco em Filmes também completa a frase', async () => {
+    fakeServer()
+    await open()
+
+    act(() => sections().getByRole('link', { name: /^Filmes/ }).focus())
+    expect(title()).toHaveTextContent('O que você assistiu?')
+
+    act(() => sections().getByRole('link', { name: /^Filmes/ }).blur())
+    expect(title()).toHaveTextContent(/^O que você…$/)
+  })
+
+  it('quem ouve a tela recebe sempre a pergunta inteira', async () => {
+    fakeServer()
+    const user = await open()
+    await user.hover(card('Livros'))
+
+    expect(title()).toHaveAccessibleName('O que você viu ou leu?')
+  })
+
+  it('no celular, passa sozinho pelos três uma vez e termina na pergunta inteira', async () => {
+    fakePhone()
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    fakeServer()
+    render(<App />)
+    await screen.findByRole('heading', MENU)
+    const seen = [effect()]
+    for (let step = 0; step < 3; step++) {
+      act(() => void vi.advanceTimersByTime(1500))
+      seen.push(effect())
+    }
+
+    expect(seen).toEqual(['movies', 'anime', 'books', null])
+    expect(title()).toHaveTextContent('O que você viu ou leu?')
+    act(() => void vi.advanceTimersByTime(10_000))
+    expect(title()).toHaveTextContent('O que você viu ou leu?')
+  })
+
+  it('no celular com movimento reduzido, a pergunta já aparece inteira', async () => {
+    fakePhone({ reducedMotion: true })
+    fakeServer()
+    await open()
+
+    expect(title()).toHaveTextContent('O que você viu ou leu?')
+    expect(effect()).toBeNull()
   })
 })
 
