@@ -94,9 +94,16 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 - Trocar de seção não recarrega a página. O que uma tela liga (câmera, microfone, relógio,
   endereço temporário de arquivo) ela mesma desliga ao sair, inclusive pelo Voltar.
 - O nome na tela vem de `src/lib/appName.ts`; o `index.html` o repete.
-- Cada cartão tem o formato do que guarda (CinemaScope, 16:9 e capa de livro), e a largura
-  da letra acompanha. Nome novo ou maior: confira se cabe em 280 e em 993 px, os pontos
-  mais apertados.
+- Os três cartões são capas em pé (2:3), do mesmo tamanho. Bloqueado é a capa apagada. A
+  altura para onde o nome da seção ainda aparece na janela. Nome novo ou maior: confira em
+  280 px, o ponto mais apertado.
+- A capa de Filmes é a do último filme visto que tenha pôster (`GET /covers`,
+  `src/covers/` no backend). Ao criar Animes e Livros, a regra é a mesma: o último
+  registro da pessoa e, sem nenhum, a padrão.
+- Capa é enfeite: se não vier ou não carregar, o cartão fica na cor dele, sem aviso.
+- As padrão ficam em `default-covers.ts`, só pelo id do TMDB: não ponha no repositório o
+  endereço nem a imagem de um pôster deles, pelo limite de 6 meses. Imagem guardada com o
+  app, só em domínio público, com a origem no README.
 
 ## Regras do domínio
 

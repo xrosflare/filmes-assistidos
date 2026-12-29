@@ -166,6 +166,11 @@ chaves são gratuitas e obrigatórias em PROD:
 Em DEV elas são opcionais: faltando uma, a busca usa um **catálogo de exemplo**, com
 filmes inventados (procure por "trem"), e a tela avisa.
 
+As capas padrão de Filmes ("Cidade de Deus") e Animes ("A Viagem de Chihiro") também vêm
+do TMDB. A de Livros vem com o app: é a edição de 1865 de "Alice no País das Maravilhas",
+em domínio público
+([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alice%27s_Adventures_in_Wonderland_cover_(1865).jpg)).
+
 Condições dos dois serviços, que este app segue e quem for mudar precisa manter:
 
 - Só uso pessoal, sem fins comerciais.
@@ -179,6 +184,8 @@ Condições dos dois serviços, que este app segue e quem for mudar precisa mant
 
 - O menu inicial (`/`) leva às seções, e as abas do cabeçalho trocam de uma para outra.
   Filmes fica em `/filmes`.
+- No menu, o fundo do cartão de Filmes é a capa do último filme visto. Quem ainda não
+  registrou nenhum vê uma capa padrão, como em Animes e Livros, que ainda não têm registros.
 - Onde: cinema, streaming, TV ou outro lugar. Só streaming pede a plataforma: uma da
   lista ou outra, digitada.
 - A nota vai de 0 a 10, de meio em meio.
@@ -227,6 +234,7 @@ outra responde 404. Com a Central fora do ar, a conferência da sessão responde
 | GET    | `/auth/me`                 | sessão  | Usuário da sessão (`dev: true` se for fictício)      |
 | GET    | `/auth/dev/users`          | público | Usuários fictícios. Só existe em DEV                 |
 | POST   | `/auth/dev/login`          | público | Entra como um deles (`userId`). Só existe em DEV     |
+| GET    | `/covers`                  | sessão  | As capas do menu: `movies`, a do último filme visto ou a padrão, e `anime`. `null` se não houver |
 | GET    | `/movies/search?query`     | sessão  | Até 8 filmes com esse nome. `sample: true`: catálogo de exemplo |
 | GET    | `/movies/:tmdbId`          | sessão  | O filme, com as notas do IMDb e do Rotten Tomatoes   |
 | GET    | `/viewings`                | sessão  | Registros da pessoa, do mais recente ao mais antigo  |
