@@ -23,6 +23,9 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 - [Teste de navegador apagou dados](testes-navegador-apaga-dados-de-quem-usa.md): rode numa pilha separada (`docker compose -p movies-check`), nunca no app de quem usa, e apague só pelo `id` do que criou.
 - [Busca na página inteira](testes-busca-na-pagina-inteira.md): procure itens genéricos (`listitem`, `link`, `button`) dentro da região deles, com `within`; o cabeçalho muda e quebra o teste de outra tela.
 - [Navegação no meio do download](testes-navegacao-no-meio-do-download.md): no roteiro dos navegadores, espere a rede parar antes de trocar de página; senão o Firefox acusa imagem ou fonte corrompida que está boa.
+- [WebKit sem 3D no Windows](testes-webkit-sem-3d.md): o WebKit do Playwright ignora `perspective` e `backface-visibility`; efeito 3D precisa ficar aceitável também achatado.
+- [API falsa e arquivos do Vite](testes-api-falsa-no-vite.md): em `page.route`, compare o começo do caminho (`/api/`); `**/api/**` também pega `src/api/` e a tela não abre.
+- [Teste que não protegia nada](testes-que-nao-protegem.md): apague a linha que o teste diz proteger e veja-o falhar; animação só se confere em navegador de verdade.
 - [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; o mesmo commit verde numa branch e vermelho em outra é interferência entre testes, não azar.
 
 ## Git e ferramentas

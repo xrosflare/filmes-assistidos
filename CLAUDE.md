@@ -101,6 +101,14 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
   `src/covers/` no backend). Ao criar Animes e Livros, a regra é a mesma: o último
   registro da pessoa e, sem nenhum, a padrão.
 - Capa é enfeite: se não vier ou não carregar, o cartão fica na cor dele, sem aviso.
+- O título (`MenuTitle`) se completa com o `question` da seção, e o efeito é escolhido pelo
+  id dela (`data-effect`). Seção nova precisa dos dois. O lugar da palavra é guardado pelas
+  maiores (`.slot`): palavra mais larga que elas entra ali, senão os cartões se mexem.
+- Sem mouse, o título passa sozinho pelas seções uma vez, em menos de 5 s (acima disso, a
+  pessoa precisaria poder parar). Com movimento reduzido, não há efeito nem passagem. Quem
+  ouve a tela recebe sempre a pergunta inteira, pelo `aria-label`.
+- O ponteiro do que ainda não existe é a ampulheta (`--cursor-soon`, no `index.css`). Mudou
+  o `hourglass.svg`? Gere de novo o `hourglass.png`, de 32 px, que é o do Safari.
 - As padrão ficam em `default-covers.ts`, só pelo id do TMDB: não ponha no repositório o
   endereço nem a imagem de um pôster deles, pelo limite de 6 meses. Imagem guardada com o
   app, só em domínio público, com a origem no README.

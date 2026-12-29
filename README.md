@@ -186,6 +186,9 @@ Condições dos dois serviços, que este app segue e quem for mudar precisa mant
   Filmes fica em `/filmes`.
 - No menu, o fundo do cartão de Filmes é a capa do último filme visto. Quem ainda não
   registrou nenhum vê uma capa padrão, como em Animes e Livros, que ainda não têm registros.
+- O título do menu, "O que você…", se completa conforme o cartão embaixo do mouse, com um
+  efeito de cada meio: cinema, animação e páginas virando. No celular, ele passa sozinho
+  pelos três uma vez e termina em "O que você viu ou leu?".
 - Onde: cinema, streaming, TV ou outro lugar. Só streaming pede a plataforma: uma da
   lista ou outra, digitada.
 - A nota vai de 0 a 10, de meio em meio.
