@@ -35,13 +35,24 @@ afterEach(() => {
 const toasts = () => within(screen.getByRole('region', { name: 'Notificações' })).getAllByRole('listitem')
 
 const SEEN = [viewingOf(TRAIN)]
-const MAIN = { name: 'Que filme você viu?' }
+/** O menu inicial, onde cai quem entra. */
+const MAIN = { name: 'O que você viu ou leu?' }
+const MOVIES = { name: 'Que filme você viu?' }
 
-/** Abre o app já com sessão e espera a tela principal. */
+/** Abre o app já com sessão e espera o menu inicial. */
 async function openApp() {
   const user = userEvent.setup()
   render(<App />)
   await screen.findByRole('heading', MAIN)
+  return user
+}
+
+/** Abre direto na seção Filmes, como quem guardou o endereço. */
+async function openMovies() {
+  window.history.replaceState(null, '', '/filmes')
+  const user = userEvent.setup()
+  render(<App />)
+  await screen.findByRole('heading', MOVIES)
   return user
 }
 
@@ -63,11 +74,11 @@ describe('Entrada pela Central', () => {
   })
 
   it('pede para voltar à página que a pessoa abriu', async () => {
-    window.history.replaceState(null, '', '/?x=1')
+    window.history.replaceState(null, '', '/filmes?x=1')
     fakeServer({ user: null })
     render(<App />)
 
-    await waitFor(() => expect(leaveFor).toHaveBeenCalledExactlyOnceWith(loginTo('/?x=1')))
+    await waitFor(() => expect(leaveFor).toHaveBeenCalledExactlyOnceWith(loginTo('/filmes?x=1')))
   })
 
   it('com sessão, mostra o nome que veio da Central', async () => {
@@ -147,8 +158,8 @@ describe('Sessão', () => {
   it('sessão encerrada no servidor: aviso âmbar, e vai para a Central uma vez só', async () => {
     const { answer, release } = heldResponse()
     const server = fakeServer({ viewings: SEEN, answers: { 'GET /api/movies/2': answer } })
-    const user = await openApp()
-    await user.type(screen.getByLabelText(MAIN.name), 'zero')
+    const user = await openMovies()
+    await user.type(screen.getByLabelText(MOVIES.name), 'zero')
     await user.click(await screen.findByRole('button', { name: /Zero/ }))
     await user.click(screen.getByRole('radio', { name: 'Cinema' }))
     fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
@@ -167,18 +178,18 @@ describe('Sessão', () => {
 
   it('quem saiu em outra aba perde a lista assim que volta para esta', async () => {
     const server = fakeServer({ viewings: SEEN })
-    await openApp()
+    await openMovies()
 
     server.state.user = null
     await showTab()
 
-    await waitFor(() => expect(leaveFor).toHaveBeenCalledExactlyOnceWith(loginTo('/')))
-    expect(screen.queryByRole('heading', MAIN)).not.toBeInTheDocument()
+    await waitFor(() => expect(leaveFor).toHaveBeenCalledExactlyOnceWith(loginTo('/filmes')))
+    expect(screen.queryByRole('heading', MOVIES)).not.toBeInTheDocument()
   })
 
   it('outra conta entrou em outra aba: a tela passa a ser a dela', async () => {
     const server = fakeServer({ viewings: SEEN })
-    await openApp()
+    await openMovies()
 
     server.state.user = BRUNO
     server.state.viewings = [viewingOf(ZERO)]
@@ -191,12 +202,12 @@ describe('Sessão', () => {
 
   it('Central fora do ar com o app aberto: voltar para a aba não tira a pessoa da tela', async () => {
     const server = fakeServer({ viewings: SEEN })
-    await openApp()
+    await openMovies()
 
     server.state.answers = { 'GET /api/auth/me': () => json(503, { message: 'A Central não respondeu.' }) }
     await showTab()
 
-    expect(screen.getByRole('heading', MAIN)).toBeVisible()
+    expect(screen.getByRole('heading', MOVIES)).toBeVisible()
     expect(leaveFor).not.toHaveBeenCalled()
   })
 
@@ -257,7 +268,7 @@ describe('Modo DEV', () => {
     return user
   }
 
-  it('escolher um usuário fictício abre a lista dele, sem passar pela Central', async () => {
+  it('escolher um usuário fictício abre o menu inicial, sem passar pela Central', async () => {
     const { calls } = fakeServer({ user: null, devUsers, viewings: SEEN })
     const user = await openChoice()
     expect(screen.getByText(/sem senha e sem a Central/)).toBeVisible()
@@ -281,13 +292,13 @@ describe('Modo DEV', () => {
 
   it('volta à página que a pessoa tinha aberto, sem a marca no endereço', async () => {
     fakeServer({ user: null, devUsers })
-    const user = await openChoice(`/entrar?voltar=${encodeURIComponent('/?x=1#entrou')}`)
+    const user = await openChoice(`/entrar?voltar=${encodeURIComponent('/filmes?x=1#entrou')}`)
 
     await user.click(screen.getByRole('button', { name: 'Ana Souza' }))
 
-    expect(await screen.findByRole('heading', MAIN)).toBeVisible()
+    expect(await screen.findByRole('heading', MOVIES)).toBeVisible()
     await waitFor(() => expect(window.location.hash).toBe(''))
-    expect(window.location.pathname + window.location.search).toBe('/?x=1')
+    expect(window.location.pathname + window.location.search).toBe('/filmes?x=1')
   })
 
   it.each(['https://malicioso.exemplo.com', '//malicioso.exemplo.com', '/\\malicioso.exemplo.com', '/\t/malicioso', ''])(

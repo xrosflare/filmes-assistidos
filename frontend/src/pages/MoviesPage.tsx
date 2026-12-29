@@ -8,14 +8,14 @@ import { ViewingDialog } from '../viewings/ViewingDialog'
 import { ViewingList } from '../viewings/ViewingList'
 import styles from './MoviesPage.module.css'
 
-/** Tela principal: procurar um filme para registrar e, embaixo, os que a pessoa já viu. */
+/** Seção Filmes: procurar um filme para registrar e, embaixo, os que a pessoa já viu. */
 export function MoviesPage() {
   const today = useToday()
   const { viewings, failed, retry, save, remove, timesWatched } = useViewings()
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<{ movie: MovieSummary; viewing?: Viewing } | null>(null)
   const [freshId, setFreshId] = useState<string | null>(null)
-  useDocumentTitle()
+  useDocumentTitle('Filmes')
 
   return (
     <main className={styles.page}>

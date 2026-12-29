@@ -1,22 +1,28 @@
 import { useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import type { User } from '../api/types'
 import { useApiBusy } from '../api/useApiBusy'
 import { CENTRAL_URL } from '../auth/central'
 import { useAuth } from '../auth/context'
 import { APP_NAME } from '../lib/appName'
+import { SectionTabs } from '../sections/SectionTabs'
 import { Credits } from './Credits'
 import { ThemeToggle } from './ThemeToggle'
 import { useHeaderBottom } from './useHeaderBottom'
+import { useScrollToTop } from './useScrollToTop'
 import styles from './AppShell.module.css'
 
 /** Moldura de quem já entrou: cabeçalho, a página e os créditos das fontes. */
 export function AppShell({ user, children }: { user: User; children: ReactNode }) {
   const { leave } = useAuth()
   const busy = useApiBusy()
+  // No menu inicial, os cartões já são as seções: as abas só repetiriam.
+  const inSection = useLocation().pathname !== '/'
   const [leaving, setLeaving] = useState(false)
   // Callback ref: a medida começa quando o cabeçalho existe de fato.
   const [header, setHeader] = useState<HTMLElement | null>(null)
   useHeaderBottom(header)
+  useScrollToTop()
 
   async function handleLeave() {
     setLeaving(true)
@@ -32,6 +38,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
     <>
       <header ref={setHeader} className={styles.header}>
         <p className={styles.wordmark}>{APP_NAME}</p>
+        {inSection && <SectionTabs />}
         <div className={styles.account}>
           <ThemeToggle />
           <span className={styles.userName}>{user.name}</span>

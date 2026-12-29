@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 
 // O jsdom conhece o <dialog> (e o atributo `open`), mas não implementa abrir e
 // fechar. Este mínimo basta para as telas: o foco preso e o Esc do navegador
@@ -16,6 +16,9 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
     this.dispatchEvent(new Event('close'))
   }
 }
+
+// Também não rola a página: só reclama no console. Quem precisa confere a chamada.
+window.scrollTo = vi.fn()
 
 afterEach(() => {
   // Sem `globals` no Vitest, a Testing Library não desmonta sozinha entre os testes.

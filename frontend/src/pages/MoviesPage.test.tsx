@@ -11,7 +11,7 @@ const TODAY = '2026-12-26'
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 12) })
-  window.history.replaceState(null, '', '/')
+  window.history.replaceState(null, '', '/filmes')
 })
 afterEach(() => {
   vi.useRealTimers()

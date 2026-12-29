@@ -1,0 +1,118 @@
+.page {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.title {
+  font-size: clamp(1.625rem, 6.2vw, 3.25rem);
+  font-stretch: var(--wide);
+  font-weight: 850;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.menu {
+  container-type: inline-size;
+}
+
+/* Cada cartão tem o formato do que guarda, todos com a mesma altura: filme em
+   CinemaScope (2,39), anime na tela da TV (16:9) e livro em pé (2:3). As colunas
+   seguem as proporções, e o primeiro cartão da linha dá a altura. */
+.sections {
+  --gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 2.39fr) minmax(0, 1.778fr) minmax(0, 0.667fr);
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sections > li {
+  display: grid;
+}
+
+.sections > [data-section='movies'] {
+  aspect-ratio: 2.39;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  /* Com a letra de .name, é a conta para "Livros" caber no cartão mais estreito. */
+  padding: 1.9cqi;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  text-align: left;
+  text-decoration: none;
+}
+
+.section[href]:hover {
+  background: var(--accent-hover);
+}
+
+/* Ainda não existe: a tela apagada, só o contorno. */
+.section:disabled {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* A largura da letra acompanha o formato do cartão. */
+.name {
+  font-size: 4cqi;
+  font-weight: 850;
+  line-height: 1;
+}
+
+[data-section='movies'] .name {
+  font-stretch: 125%;
+}
+
+[data-section='anime'] .name {
+  font-stretch: 100%;
+}
+
+[data-section='books'] .name {
+  font-stretch: 62%;
+}
+
+.about {
+  max-width: 34ch;
+  font-size: clamp(var(--text-base), 1.9cqi, var(--text-md));
+  font-stretch: var(--condensed);
+  line-height: 1.3;
+}
+
+/* Filmes ocupa a largura toda; anime e livro dividem a linha de baixo. */
+@media (max-width: 62rem) {
+  .sections {
+    --gap: 0.75rem;
+    grid-template-columns: minmax(0, 1.778fr) minmax(0, 0.667fr);
+  }
+
+  .sections > [data-section='movies'] {
+    grid-column: 1 / -1;
+  }
+
+  .sections > [data-section='anime'] {
+    aspect-ratio: 1.778;
+  }
+
+  .section {
+    padding: clamp(0.5rem, 2.6cqi, 1.5rem);
+  }
+
+  .name {
+    font-size: 8cqi;
+  }
+}
