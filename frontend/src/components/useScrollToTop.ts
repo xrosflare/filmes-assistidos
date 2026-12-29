@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useLocation, useNavigationType } from 'react-router'
 
 /**
@@ -9,7 +9,8 @@ export function useScrollToTop() {
   const { pathname } = useLocation()
   const navigation = useNavigationType()
 
-  useEffect(() => {
+  // Antes de pintar: depois, a página nova apareceria rolada e daria um salto.
+  useLayoutEffect(() => {
     if (navigation === 'PUSH') window.scrollTo(0, 0)
   }, [pathname, navigation])
 }
