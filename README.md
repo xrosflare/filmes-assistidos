@@ -1,11 +1,14 @@
-# Filmes Assistidos
+# Minha Coleção
 
 [![CI](https://github.com/xrosflare/filmes-assistidos/actions/workflows/ci.yml/badge.svg)](https://github.com/xrosflare/filmes-assistidos/actions/workflows/ci.yml)
 
-Registro pessoal dos filmes que a pessoa viu. Ela procura o filme pelo nome, diz
-onde assistiu, em qual plataforma, que nota dá e em que dia foi. Na lista, a nota
-dela aparece ao lado das do IMDb e do Rotten Tomatoes, as três na mesma régua. Se
-quiser, ela deixa também a própria crítica: por escrito, em áudio e em vídeo.
+Registro pessoal do que a pessoa viu e leu. Quem entra escolhe a seção num menu:
+**Filmes** está pronta; **Animes** e **Livros** aparecem como "Em breve".
+
+Em Filmes, a pessoa procura o filme pelo nome, diz onde assistiu, em qual plataforma,
+que nota dá e em que dia foi. Na lista, a nota dela aparece ao lado das do IMDb e do
+Rotten Tomatoes, as três na mesma régua. Se quiser, ela deixa também a própria crítica:
+por escrito, em áudio e em vídeo.
 
 | Pasta       | O que é                                                          |
 | ----------- | ---------------------------------------------------------------- |
@@ -48,7 +51,7 @@ sessão com HTTPS. No computador, use Chrome, Edge ou Firefox.
 
 ### Abrir em outro aparelho (rede local)
 
-Para usar o Filmes Assistidos no celular ou em outro computador da mesma rede, com tudo em
+Para usar o Minha Coleção no celular ou em outro computador da mesma rede, com tudo em
 containers (opção 1):
 
 1. Descubra o IP deste computador (no Windows, `ipconfig`, "Endereço IPv4"), ponha em
@@ -114,7 +117,7 @@ Quem faz o login é a [Central App](https://github.com/xrosflare/centralApp): el
 precisa estar rodando antes (no seu computador, em http://localhost:8080). Uma vez
 só, com uma conta de administrador dela:
 
-1. Em **Administração → Sistemas**, cadastre o Filmes Assistidos com a URL
+1. Em **Administração → Sistemas**, cadastre o Minha Coleção com a URL
    `http://localhost:8100`.
 2. Abra **Editar → Ligar login único**. Os endereços já vêm preenchidos; para
    usar também o Vite (opção 2), acrescente
@@ -122,7 +125,7 @@ só, com uma conta de administrador dela:
    `http://localhost:5193/saiu` em "Retorno da saída".
 3. A Central mostra `CENTRAL_CLIENT_ID` e `CENTRAL_CLIENT_SECRET` **uma vez**:
    cole os dois no `.env`, com `APP_ENV=PROD`, e reinicie a API.
-4. Em **Administração → Usuários**, libere o Filmes Assistidos para quem vai usar.
+4. Em **Administração → Usuários**, libere o Minha Coleção para quem vai usar.
 
 Pelo Vite, sair na Central não derruba a sessão na hora: o aviso dela vai para um
 endereço só, o da porta 8100. A sessão cai na conferência seguinte, em até 5
@@ -132,7 +135,7 @@ minutos.
 
 O app não tem cadastro, login nem senha. Sem sessão, ele leva à Central; quem já
 entrou nela passa direto, sem digitar nada. Só entra quem tem conta ativa e o
-Filmes Assistidos liberado pelo administrador.
+Minha Coleção liberado pelo administrador.
 
 A sessão daqui depende da sessão da Central:
 
@@ -174,6 +177,8 @@ Condições dos dois serviços, que este app segue e quem for mudar precisa mant
 
 ## Como funciona
 
+- O menu inicial (`/`) leva às seções, e as abas do cabeçalho trocam de uma para outra.
+  Filmes fica em `/filmes`.
 - Onde: cinema, streaming, TV ou outro lugar. Só streaming pede a plataforma: uma da
   lista ou outra, digitada.
 - A nota vai de 0 a 10, de meio em meio.

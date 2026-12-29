@@ -39,7 +39,7 @@ globais (`describe`, `vi`) não precisam de import; no frontend, importe de
 | Migration | rode o e2e: `test/global-setup.ts` compila e aplica as migrations antes |
 | Função pura em `lib/` | `*.test.ts`, com vazio, acento, pontuação e virada de mês e de ano |
 | Chamada em `api/client.ts` | `api/client.test.ts`: método, URL, corpo e a mensagem de erro que a tela mostra |
-| Tela | `MoviesPage.test.tsx` (e `App.test.tsx`, para entrada, sessão e tema): o app inteiro contra o `fakeServer`, pelo que a pessoa vê e faz. Tela, janela ou estado novo entra também em `hints.test.tsx`, que cobra a dica (`title`) do que não se explica sozinho |
+| Tela | `MoviesPage.test.tsx` (`MenuPage.test.tsx`, para o menu, as abas e a troca de seção; `App.test.tsx`, para entrada, sessão e tema): o app inteiro contra o `fakeServer`, pelo que a pessoa vê e faz. Tela, janela ou estado novo entra também em `hints.test.tsx`, que cobra a dica (`title`) do que não se explica sozinho |
 
 ### Apoio do backend
 

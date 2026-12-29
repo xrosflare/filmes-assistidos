@@ -60,6 +60,11 @@ Nada pendente.
   soma não: muitos vídeos podem encher o disco (a API avisa que está sem espaço).
   Com mais gente usando, vale uma cota por pessoa. Em `RecordingsService`. *Origem:*
   crítica em áudio e vídeo (2026-12-27).
+- [ ] **Nome antigo na Central** (documentação). O app passou a se chamar Minha Coleção,
+  mas a tabela de portas do `INTEGRACAO.md` da Central e o comentário do `lan-https.sh`,
+  que é igual nos três projetos, ainda dizem Filmes Assistidos. No portal, quem muda é um
+  administrador, em Administração → Sistemas → Editar. *Origem:* menu inicial
+  (2026-12-28).
 - [ ] **Rede local num aparelho de verdade** (frontend, infra). O acesso pelo IP foi
   testado neste computador, no Chrome, no Firefox e no WebKit do Playwright. Falta
   instalar o certificado num iPhone e num Android e percorrer o app: gravar e

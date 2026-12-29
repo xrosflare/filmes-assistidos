@@ -1,8 +1,11 @@
-# Filmes Assistidos: instruções para o Claude
+# Minha Coleção: instruções para o Claude
 
-Registro pessoal de filmes: a pessoa procura um filme, diz onde viu, em qual
-plataforma, a nota e a data, e compara a nota dela com as do IMDb e do Rotten
-Tomatoes. Responda e escreva textos de interface em **português do Brasil**; nomes
+Registro pessoal do que a pessoa viu e leu, em seções: Filmes, pronta; Animes e Livros,
+ainda "Em breve". Em Filmes, a pessoa procura um filme, diz onde viu, em qual plataforma,
+a nota e a data, e compara a nota dela com as do IMDb e do Rotten Tomatoes.
+
+O app nasceu como Filmes Assistidos: só o nome na tela mudou. Portas, containers, banco,
+cookie e o repositório continuam com `movies` e `filmes-assistidos`. Responda e escreva textos de interface em **português do Brasil**; nomes
 no código ficam em inglês.
 
 ## Estrutura
@@ -51,7 +54,7 @@ responde diferente.
 - Com `LAN_HOST` no `.env` da raiz, o nginx atende também em `https://<LAN_HOST>:8463`,
   para abrir o app em outro aparelho. Passo a passo no README, "Abrir em outro aparelho".
 - `frontend/lan-https.sh` cria o certificado quando o container sobe. O arquivo é igual na
-  Central, no Hábitos e no Filmes Assistidos: mudou aqui, mude nos três.
+  Central, no Hábitos e aqui: mudou, mude nos três.
 - O certificado raiz vale só para `localhost` e redes domésticas (`nameConstraints`), e a
   chave dele nunca chega ao backend, que recebe apenas a pasta `public`.
 - Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
@@ -79,6 +82,21 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
   (API), 5452 (PostgreSQL), 5193 (Vite), 8463 (https na rede local) e prefixo `movies`. Nunca use as portas
   da Central (8080, 3000, 5432, 5173) nem as do
   Hábitos (8090, 3010, 5442, 5183).
+
+## Seções e menu inicial
+
+- `/` é o menu (`MenuPage`), onde cai quem entra; cada seção tem o próprio endereço
+  (`/filmes`). A lista fica em `src/sections/sections.ts` e alimenta os cartões do menu e
+  as abas do cabeçalho (`SectionTabs`), que só aparecem dentro de uma seção.
+- Seção sem `path` ainda não existe: fica bloqueada, com "Em breve" escrito e o motivo na
+  dica, e o endereço dela volta ao menu. Ao criá-la, ponha a rota no `App.tsx` e o `path`
+  e o `about` em `sections.ts`.
+- Trocar de seção não recarrega a página. O que uma tela liga (câmera, microfone, relógio,
+  endereço temporário de arquivo) ela mesma desliga ao sair, inclusive pelo Voltar.
+- O nome na tela vem de `src/lib/appName.ts`; o `index.html` o repete.
+- Cada cartão tem o formato do que guarda (CinemaScope, 16:9 e capa de livro), e a largura
+  da letra acompanha. Nome novo ou maior: confira se cabe em 280 e em 993 px, os pontos
+  mais apertados.
 
 ## Regras do domínio
 

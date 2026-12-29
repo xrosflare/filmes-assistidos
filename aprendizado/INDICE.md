@@ -14,11 +14,13 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 
 - [Safari e cookie Secure no localhost](frontend-safari-cookie-secure-localhost.md): o WebKit não guarda a sessão em `http://localhost`; teste nele por HTTPS e não afrouxe o cookie.
 - [Desenho torto passa na medição](frontend-medida-nao-ve-desenho-torto.md): olhe as fotos e meça as peças que precisam bater uma com a outra, não só cada uma contra a tela.
+- [Medir nos pontos de quebra](frontend-medir-nos-pontos-de-quebra.md): além dos tamanhos de sempre, meça 1 px antes e 1 px depois de cada `@media`; o ponto mais apertado fica logo depois da quebra.
 - [Trava de ida e volta no login](frontend-trava-de-ida-e-volta-no-login.md): para saber se a pessoa voltou da Central, use a marca no endereço (`#entrou`), não o tempo; percorra também os caminhos de quem desiste no meio.
 
 ## Testes e banco
 
 - [Teste de navegador apagou dados](testes-navegador-apaga-dados-de-quem-usa.md): rode numa pilha separada (`docker compose -p movies-check`), nunca no app de quem usa, e apague só pelo `id` do que criou.
+- [Busca na página inteira](testes-busca-na-pagina-inteira.md): procure itens genéricos (`listitem`, `link`, `button`) dentro da região deles, com `within`; o cabeçalho muda e quebra o teste de outra tela.
 - [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; o mesmo commit verde numa branch e vermelho em outra é interferência entre testes, não azar.
 
 ## Git e ferramentas
