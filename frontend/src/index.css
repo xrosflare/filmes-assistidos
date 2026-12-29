@@ -38,6 +38,9 @@
   --poster-light: #f6eef8;
   --poster-dark: #211b26;
 
+  /* Seção que ainda não existe: ampulheta no lugar do ponteiro. O PNG é para o Safari. */
+  --cursor-soon: url('./sections/hourglass.svg') 16 16, url('./sections/hourglass.png') 16 16, wait;
+
   --backdrop: rgb(33 27 38 / 0.55);
   --shadow-overlay: 0 1.5rem 4rem rgb(33 27 38 / 0.32);
   color-scheme: light;

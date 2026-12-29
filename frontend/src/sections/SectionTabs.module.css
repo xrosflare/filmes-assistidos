@@ -54,7 +54,7 @@
 
 .tab:disabled {
   color: var(--muted);
-  cursor: not-allowed;
+  cursor: var(--cursor-soon);
 }
 
 .soon {

@@ -60,7 +60,7 @@
 /* Ainda não existe: a tela apagada. */
 .section:disabled {
   background: var(--poster-plum);
-  cursor: not-allowed;
+  cursor: var(--cursor-soon);
 }
 
 .cover {
