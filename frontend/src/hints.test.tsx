@@ -212,7 +212,7 @@ describe('O que a dica diz', () => {
   it('no "Sair", avisa que a saída vale também para a Central; no modo DEV, que volta à escolha', async () => {
     const server = fakeServer()
     await openApp()
-    expect(button('Sair')).toHaveAttribute('title', 'Encerrar a sessão aqui, na Central e nos outros sistemas')
+    expect(button('Sair')).toHaveAttribute('title', 'Encerrar a sessão aqui, na Central e nos outros apps')
 
     server.state.user = DEV_BRUNO
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')))

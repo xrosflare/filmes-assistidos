@@ -63,7 +63,7 @@ responde diferente.
 
 ## Relação com a Central App
 
-Este app é um sistema **integrado** da Central App: não tem login próprio, e quem
+Este app é **integrado** à Central App: não tem login próprio, e quem
 diz quem é o usuário, e se pode entrar, é ela. O contrato é o `INTEGRACAO.md` da
 Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 
