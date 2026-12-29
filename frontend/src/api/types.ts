@@ -27,6 +27,19 @@ export interface PublicScores {
 
 export interface Movie extends MovieSummary, PublicScores {}
 
+/** Uma capa em pé, em duas larguras (342 e 780 px): o navegador escolhe pela tela. */
+export interface Cover {
+  small: string
+  large: string
+}
+
+/** As capas do menu inicial. `null`: não há, ou não deu para saber agora. */
+export interface Covers {
+  /** A do último filme visto ou, sem nenhum, a padrão. */
+  movies: Cover | null
+  anime: Cover | null
+}
+
 export interface MovieSearch {
   /** Catálogo de exemplo (modo DEV sem as chaves): os filmes são inventados. */
   sample: boolean

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { json } from '../test/api'
-import { ApiError, authApi, moviesApi, onUnauthorized, recordingsApi, viewingsApi } from './client'
+import { ApiError, authApi, coversApi, moviesApi, onUnauthorized, recordingsApi, viewingsApi } from './client'
 
 function stubFetch(answer: () => Response | Promise<Response>) {
   const fetchMock = vi.fn<typeof fetch>(async () => answer())
@@ -27,6 +27,7 @@ describe('cliente da API', () => {
   it('monta as rotas dos filmes e dos registros', async () => {
     const fetchMock = stubFetch(() => new Response(null, { status: 204 }))
 
+    await coversApi.get()
     await moviesApi.search('ação & reação')
     await moviesApi.get(-3)
     await viewingsApi.list()
@@ -34,6 +35,7 @@ describe('cliente da API', () => {
     await viewingsApi.remove('v1')
 
     expect(fetchMock.mock.calls.map(([url, init]) => `${init?.method ?? 'GET'} ${String(url)}`)).toEqual([
+      'GET /api/covers',
       'GET /api/movies/search?query=a%C3%A7%C3%A3o+%26+rea%C3%A7%C3%A3o',
       'GET /api/movies/-3',
       'GET /api/viewings',

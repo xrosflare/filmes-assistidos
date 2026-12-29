@@ -1,3 +1,7 @@
+import type { Cover } from '../api/types'
+import aliceLarge from './covers/alice-1865-780.webp'
+import aliceSmall from './covers/alice-1865-342.webp'
+
 export interface Section {
   id: 'movies' | 'anime' | 'books'
   name: string
@@ -5,13 +9,16 @@ export interface Section {
   path?: string
   /** O que se guarda nela, numa frase. Só nas prontas. */
   about?: string
+  /** Capa que vem com o app, para quando a API não manda uma. */
+  cover?: Cover
 }
 
 /** As seções do app, na ordem em que aparecem no menu inicial e nas abas. */
 export const SECTIONS: Section[] = [
   { id: 'movies', name: 'Filmes', path: '/filmes', about: 'Onde você viu, que nota deu e o que achou.' },
   { id: 'anime', name: 'Animes' },
-  { id: 'books', name: 'Livros' },
+  // "Alice no País das Maravilhas", edição de 1865, em domínio público (Wikimedia Commons).
+  { id: 'books', name: 'Livros', cover: { small: aliceSmall, large: aliceLarge } },
 ]
 
 export const SOON = 'Em breve'

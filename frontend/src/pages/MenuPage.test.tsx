@@ -1,8 +1,9 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { fakeMedia } from '../test/media'
+import { json } from '../test/api'
 import { fakeServer, TRAIN, viewingOf } from '../test/movies'
 
 vi.mock('../lib/leave')
@@ -39,7 +40,7 @@ describe('Menu inicial', () => {
     expect(document.title).toBe('Minha Coleção')
     expect(within(screen.getByRole('banner')).getByText('Minha Coleção')).toBeVisible()
     // Quem ainda não escolheu não espera a lista de filmes.
-    expect(calls('GET').map(({ path }) => path)).toEqual(['/api/auth/me'])
+    expect(calls('GET').map(({ path }) => path)).toEqual(['/api/auth/me', '/api/covers'])
   })
 
   it('os cartões bastam: as abas do cabeçalho não aparecem', async () => {
@@ -78,6 +79,68 @@ describe('Menu inicial', () => {
     await open(address)
 
     expect(window.location.pathname).toBe('/')
+  })
+})
+
+describe('Capas no fundo dos cartões', () => {
+  const cover = (name: string) => ({ small: `https://capas.exemplo/342/${name}`, large: `https://capas.exemplo/780/${name}` })
+  /** A capa de cada cartão, na ordem do menu; `null` sem capa. */
+  const covers = () =>
+    sections()
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('img')?.getAttribute('src') ?? null)
+  const ALICE = expect.stringContaining('alice-1865-780')
+
+  it('Filmes e Animes mostram as que a API manda; Livros, a que vem com o app', async () => {
+    fakeServer({ covers: { movies: cover('visto.jpg'), anime: cover('anime.jpg') } })
+    await open()
+
+    await waitFor(() =>
+      expect(covers()).toEqual(['https://capas.exemplo/780/visto.jpg', 'https://capas.exemplo/780/anime.jpg', ALICE]),
+    )
+    const [first] = sections().getAllByRole('listitem')
+    expect(first.querySelector('img')).toHaveAttribute(
+      'srcset',
+      'https://capas.exemplo/342/visto.jpg 342w, https://capas.exemplo/780/visto.jpg 780w',
+    )
+    // Só desenho: quem ouve a tela escuta o nome da seção, não o endereço da imagem.
+    expect(sections().queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('se a API falhar, o menu funciona igual, sem capa e sem aviso', async () => {
+    const { calls } = fakeServer({ answers: { 'GET /api/covers': () => json(500, {}) } })
+    const user = await open()
+    await waitFor(() => expect(calls('GET').map(({ path }) => path)).toContain('/api/covers'))
+
+    expect(covers()).toEqual([null, null, ALICE])
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Notificações' })).not.toBeInTheDocument()
+    await user.click(sections().getByRole('link', { name: /^Filmes/ }))
+    expect(await screen.findByRole('heading', MOVIES)).toBeVisible()
+  })
+
+  it('imagem que não carrega some, e o cartão fica', async () => {
+    fakeServer({ covers: { movies: cover('sumiu.jpg'), anime: null } })
+    await open()
+    await waitFor(() => expect(covers()[0]).not.toBeNull())
+
+    fireEvent.error(sections().getAllByRole('listitem')[0].querySelector('img')!)
+
+    expect(covers()).toEqual([null, null, ALICE])
+    expect(sections().getByRole('link', { name: /^Filmes/ })).toBeVisible()
+  })
+
+  it('ao voltar para o menu, a capa acompanha o último filme registrado', async () => {
+    const server = fakeServer({ covers: { movies: cover('antes.jpg'), anime: null } })
+    const user = await open()
+    await waitFor(() => expect(covers()[0]).toContain('antes.jpg'))
+    await user.click(sections().getByRole('link', { name: /^Filmes/ }))
+    await screen.findByRole('heading', MOVIES)
+
+    server.state.covers = { movies: cover('depois.jpg'), anime: null }
+    await user.click(sections().getByRole('link', { name: 'Início' }))
+
+    await waitFor(() => expect(covers()[0]).toContain('depois.jpg'))
   })
 })
 

@@ -1,4 +1,5 @@
 import type {
+  Covers,
   Movie,
   MovieSearch,
   NewRecording,
@@ -119,6 +120,10 @@ export const devApi = {
   users: () => request<User[]>('/auth/dev/users'),
   /** Entra como um usuário fictício: a sessão vem no cookie. */
   login: (userId: string) => request<void>('/auth/dev/login', { method: 'POST', json: { userId } }),
+}
+
+export const coversApi = {
+  get: () => request<Covers>('/covers'),
 }
 
 export const moviesApi = {
