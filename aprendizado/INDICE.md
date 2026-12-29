@@ -32,3 +32,4 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 
 - [Teste de fumaça antes do CI](ferramentas-teste-de-fumaca-antes-do-ci.md): mudou o passo do Docker no `ci.yml`, rode o trecho aqui com as variáveis do job antes de enviar; no CI não há Central no ar.
 - [`curl` do Windows e certificado próprio](ferramentas-curl-do-windows-certificado-proprio.md): no Git Bash, teste o https da rede local com `--ssl-no-revoke`; certificados se comparam pela impressão digital, não pelo texto.
+- [Vite que continua no ar](ferramentas-vite-que-continua-no-ar.md): suba o servidor temporário com `node node_modules/vite/bin/vite.js`, não com `npx`, e confira a porta depois de encerrar.
