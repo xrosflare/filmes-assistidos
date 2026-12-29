@@ -1,3 +1,5 @@
+import { DEFAULT_ANIME, DEFAULT_MOVIE } from '../src/covers/default-covers.js';
+
 /** O que o vitest.config.e2e.ts põe no ambiente: o e2e nunca sai para a internet. */
 export const CATALOG_ENV = {
   TMDB_TOKEN: 'token-do-e2e',
@@ -11,6 +13,12 @@ const FIRST_ID = 2_000_000_000;
 export const DOOMSDAY = FIRST_ID + 1;
 export const UNRATED = FIRST_ID + 2;
 export const E2E_MOVIES = [DOOMSDAY, UNRATED];
+
+/** Pôsteres das capas padrão do menu. A API não guarda esses filmes no banco. */
+const DEFAULT_COVERS = new Map([
+  [DEFAULT_MOVIE, '/filme-padrao.jpg'],
+  [DEFAULT_ANIME, '/anime-padrao.jpg'],
+]);
 
 const MOVIES = [
   {
@@ -50,7 +58,10 @@ export class FakeCatalog {
   private tmdb(url: URL): Response {
     const id = /^\/3\/movie\/(\d+)$/.exec(url.pathname)?.[1];
     if (id) {
-      const movie = MOVIES.find((item) => item.id === Number(id));
+      const poster = DEFAULT_COVERS.get(Number(id));
+      const movie = poster
+        ? { ...MOVIES[0], id: Number(id), poster_path: poster }
+        : MOVIES.find((item) => item.id === Number(id));
       return movie ? json(200, movie) : json(404, {});
     }
     const query = url.searchParams.get('query')!.toLowerCase();

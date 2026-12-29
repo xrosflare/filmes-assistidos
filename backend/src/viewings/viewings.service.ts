@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 import { MoviesService } from '../movies/movies.service.js';
 import { RecordingsService } from '../recordings/recordings.service.js';
 import { Viewing, VIEWING_NOT_FOUND } from './viewing.entity.js';
@@ -30,6 +30,16 @@ export class ViewingsService {
       order: { watchedOn: 'DESC', createdAt: 'DESC' },
     });
     return viewings.map(toViewingResponse);
+  }
+
+  /** O pôster do último filme visto. Filme sem pôster não conta; sem nenhum, `null`. */
+  async lastPoster(userId: string): Promise<string | null> {
+    const viewing = await this.viewings.findOne({
+      where: { userId, movie: { posterPath: Not(IsNull()) } },
+      relations: { movie: true },
+      order: { watchedOn: 'DESC', createdAt: 'DESC' },
+    });
+    return viewing?.movie.posterPath ?? null;
   }
 
   async create(

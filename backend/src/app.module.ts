@@ -11,6 +11,7 @@ import { SESSION_COOKIE } from './auth/session-auth.provider.js';
 import { CENTRAL_FETCH } from './central/central.fetch.js';
 import { CentralModule } from './central/central.module.js';
 import { validateEnv, type Env } from './config/env.js';
+import { CoversModule } from './covers/covers.module.js';
 import { buildDataSourceOptions } from './database/database.options.js';
 import { HealthController } from './health/health.controller.js';
 import { MoviesModule } from './movies/movies.module.js';
@@ -87,6 +88,7 @@ import { ViewingsModule } from './viewings/viewings.module.js';
     UsersModule,
     MoviesModule,
     ViewingsModule,
+    CoversModule,
     AuthModule,
     ConditionalModule.registerWhen(
       DevLoginModule,

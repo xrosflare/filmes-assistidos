@@ -24,8 +24,9 @@ export interface MovieSearchResponse {
   results: MovieSummary[];
 }
 
-/** O navegador busca a imagem direto no TMDB, na largura de 342 px. */
-const POSTERS = 'https://image.tmdb.org/t/p/w342';
+/** Endereço do pôster: o navegador busca a imagem direto no TMDB, nesta largura (px). */
+export const posterAt = (path: string, width: 342 | 780): string =>
+  `https://image.tmdb.org/t/p/w${width}${path}`;
 
 export function toMovieSummary(movie: CatalogMovie): MovieSummary {
   const { tmdbId, title, originalTitle, releasedOn, posterPath } = movie;
@@ -35,7 +36,7 @@ export function toMovieSummary(movie: CatalogMovie): MovieSummary {
     originalTitle:
       originalTitle && originalTitle !== title ? originalTitle : null,
     year: releasedOn ? Number(releasedOn.slice(0, 4)) : null,
-    posterUrl: posterPath && POSTERS + posterPath,
+    posterUrl: posterPath && posterAt(posterPath, 342),
   };
 }
 

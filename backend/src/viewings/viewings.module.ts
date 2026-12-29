@@ -14,5 +14,6 @@ import { ViewingsService } from './viewings.service.js';
   ],
   controllers: [ViewingsController],
   providers: [ViewingsService],
+  exports: [ViewingsService],
 })
 export class ViewingsModule {}

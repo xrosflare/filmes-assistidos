@@ -9,6 +9,7 @@ import { DataSource } from 'typeorm';
 import { DEV_USERS } from '../src/auth/dev/dev-users.js';
 import { SESSION_COOKIE } from '../src/auth/session-auth.provider.js';
 import { SessionEntity } from '../src/auth/session.entity.js';
+import type { CoversResponse } from '../src/covers/cover.response.js';
 import { UsersService } from '../src/users/users.service.js';
 import {
   LOGIN,
@@ -228,6 +229,18 @@ describe('Modo DEV (e2e)', () => {
 
     expect(cookie).toContain(SESSION_COOKIE);
     await me(cookie).expect(401);
+  });
+
+  it('sem as chaves, o menu fica sem as capas de fora e não sai para a internet', async () => {
+    const cookie = await enter(DEV_USERS[2].id);
+
+    const response = await http()
+      .get('/api/covers')
+      .set('Cookie', cookie)
+      .expect(200);
+
+    expect((response.body as CoversResponse).anime).toBeNull();
+    expect(catalogFetch).not.toHaveBeenCalled();
   });
 
   it('em nenhum momento fala com a Central', async () => {

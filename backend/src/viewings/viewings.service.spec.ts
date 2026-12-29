@@ -1,5 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
-import type { Repository } from 'typeorm';
+import { IsNull, Not, type Repository } from 'typeorm';
 import type { RecordingsService } from '../recordings/recordings.service.js';
 import type { Movie } from '../movies/movie.entity.js';
 import type { MoviesService } from '../movies/movies.service.js';
@@ -90,6 +90,21 @@ describe('ViewingsService', () => {
       relations: { movie: true, recordings: true },
       order: { watchedOn: 'DESC', createdAt: 'DESC' },
     });
+  });
+
+  it('acha o pôster do último filme visto só entre os registros da pessoa', async () => {
+    const { service, viewings } = setup();
+    viewings.findOne.mockResolvedValue({ movie: { posterPath: '/abc.jpg' } });
+
+    await expect(service.lastPoster(USER)).resolves.toBe('/abc.jpg');
+    expect(viewings.findOne).toHaveBeenCalledWith({
+      where: { userId: USER, movie: { posterPath: Not(IsNull()) } },
+      relations: { movie: true },
+      order: { watchedOn: 'DESC', createdAt: 'DESC' },
+    });
+
+    viewings.findOne.mockResolvedValue(null);
+    await expect(service.lastPoster(USER)).resolves.toBeNull();
   });
 
   it('registra o filme com as notas de fora', async () => {
