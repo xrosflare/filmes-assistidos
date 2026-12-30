@@ -1,13 +1,14 @@
-# Filmes Assistidos em containers: banco, API e frontend.
+# Minha Coleção em containers: banco, API e frontend.
 #
 #   Tudo:              docker compose up -d --build   -> http://localhost:8100
+#   Em outro aparelho: LAN_HOST no .env               -> https://<LAN_HOST>:8463
 #   Só o banco (dev):  docker compose up -d db
 #
 # As variáveis vêm do arquivo .env na raiz (copie de .env.example).
 #
 # Portas e nomes daqui são a faixa 2 da tabela "Portas e nomes de cada
-# aplicação", no INTEGRACAO.md da Central App (8100, 3020, 5452, 5193; prefixo
-# movies). As portas da Central (8080, 3000, 5432, 5173) nunca são usadas aqui.
+# aplicação", no INTEGRACAO.md da Central App (8100, 3020, 5452, 5193, 8463;
+# prefixo movies). As portas da Central (8080, 3000, 5432, 5173) nunca são usadas aqui.
 
 # Fixo para não depender do nome da pasta: com outro nome, volume e rede mudariam.
 name: movies
@@ -22,7 +23,8 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-movies}
       POSTGRES_DB: ${DB_NAME:-movies}
     ports:
-      - "${DB_PORT:-5452}:5432"
+      # Só neste computador: na rede local, aparece apenas o site.
+      - "127.0.0.1:${DB_PORT:-5452}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -43,6 +45,10 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8100}
       # O frontend (nginx) fica na frente da API: confia no IP repassado por ele.
       TRUST_PROXY: "true"
+      # Rede local: o IP deste computador e a porta do https (serviço frontend).
+      LAN_HOST: ${LAN_HOST:-}
+      HTTPS_PORT: ${HTTPS_PORT:-8463}
+      LAN_CA_FILE: /https/ca.crt
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-movies}
@@ -63,13 +69,19 @@ services:
       # em DEV, sem elas vale o catálogo de exemplo.
       TMDB_TOKEN: ${TMDB_TOKEN:-}
       OMDB_API_KEY: ${OMDB_API_KEY:-}
+      # Críticas em áudio e vídeo: ficam no volume, não no container.
+      MEDIA_DIR: /app/media
       # A Central em http://localhost:8080 é a do computador, não a do container.
       LOCALHOST_GATEWAY: ${LOCALHOST_GATEWAY:-host.docker.internal}
     extra_hosts:
       # No Docker Desktop o nome já existe; no Linux, não.
       - "host.docker.internal:host-gateway"
     ports:
-      - "${BACKEND_PORT:-3020}:3000"
+      - "127.0.0.1:${BACKEND_PORT:-3020}:3000"
+    volumes:
+      - media:/app/media
+      # Só a parte pública do certificado, para confiar na Central pelo IP dela.
+      - ${LOCAL_HTTPS_DIR:-~/.local-https}/public:/https:ro
 
   frontend:
     build:
@@ -81,8 +93,17 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    environment:
+      # Com LAN_HOST, cria o certificado e atende também em https (lan-https.sh).
+      LAN_HOST: ${LAN_HOST:-}
+      HTTPS_PORT: ${HTTPS_PORT:-8463}
     ports:
       - "${FRONTEND_PORT:-8100}:80"
+      - "${HTTPS_PORT:-8463}:443"
+    volumes:
+      # Certificado raiz, um só para todos os apps desta máquina.
+      - ${LOCAL_HTTPS_DIR:-~/.local-https}:/https
 
 volumes:
   pgdata:
+  media:

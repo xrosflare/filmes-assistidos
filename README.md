@@ -1,10 +1,14 @@
-# Filmes Assistidos
+# Minha Coleção
 
 [![CI](https://github.com/xrosflare/filmes-assistidos/actions/workflows/ci.yml/badge.svg)](https://github.com/xrosflare/filmes-assistidos/actions/workflows/ci.yml)
 
-Registro pessoal dos filmes que a pessoa viu. Ela procura o filme pelo nome, diz
-onde assistiu, em qual plataforma, que nota dá e em que dia foi. Na lista, a nota
-dela aparece ao lado das do IMDb e do Rotten Tomatoes, as três na mesma régua.
+Registro pessoal do que a pessoa viu e leu. Quem entra escolhe a seção num menu:
+**Filmes** está pronta; **Animes** e **Livros** aparecem como "Em breve".
+
+Em Filmes, a pessoa procura o filme pelo nome, diz onde assistiu, em qual plataforma,
+que nota dá e em que dia foi. Na lista, a nota dela aparece ao lado das do IMDb e do
+Rotten Tomatoes, as três na mesma régua. Se quiser, ela deixa também a própria crítica:
+por escrito, em áudio e em vídeo.
 
 | Pasta       | O que é                                                          |
 | ----------- | ---------------------------------------------------------------- |
@@ -16,7 +20,7 @@ dela aparece ao lado das do IMDb e do Rotten Tomatoes, as três na mesma régua.
 ## Como rodar
 
 O `.env.example` já vem no **modo DEV**: três usuários fictícios para escolher, sem
-senha e sem nenhum outro sistema rodando. Para entrar com contas de verdade, ligue
+senha e sem nenhum outro app rodando. Para entrar com contas de verdade, ligue
 o [modo PROD](#modo-prod-login-pela-central). Ao iniciar, a API aplica as
 migrations sozinha.
 
@@ -45,6 +49,47 @@ npm run dev:frontend                   # em outro terminal: http://localhost:519
 No Safari, a entrada não funciona em `http://localhost`: ele só guarda o cookie da
 sessão com HTTPS. No computador, use Chrome, Edge ou Firefox.
 
+### Abrir em outro aparelho (rede local)
+
+Para usar o Minha Coleção no celular ou em outro computador da mesma rede, com tudo em
+containers (opção 1):
+
+1. Descubra o IP deste computador (no Windows, `ipconfig`, "Endereço IPv4"), ponha em
+   `LAN_HOST` no `.env` e rode `docker compose up -d`.
+2. No outro aparelho, abra `http://<IP>:8100/certificado.crt` e instale o
+   certificado. É uma vez por aparelho, e vale para todos os apps desta máquina:
+   - **iPhone e iPad** (pelo Safari): Ajustes → Perfil Baixado → Instalar, em até 8
+     minutos; depois Ajustes → Geral → Sobre → Certificados Confiáveis → ligue "Apps
+     locais".
+   - **Android:** Configurações → Segurança → Criptografia e credenciais → Instalar um
+     certificado → Certificado de CA. O caminho muda um pouco entre as marcas.
+   - **Windows:** abra o arquivo → Instalar Certificado → Usuário Atual → "Autoridades
+     de Certificação Raiz Confiáveis".
+3. Abra `https://<IP>:8463`. O endereço `http://<IP>:8100` leva a ele.
+
+Sem instalar o certificado, o navegador mostra um aviso e deixa continuar; o iPhone,
+porém, pode não tocar áudio e vídeo assim. O https é necessário: fora do `localhost`, o
+navegador só guarda a sessão e libera a câmera e o microfone nele.
+
+- **O IP mudou?** Troque o `LAN_HOST` e rode `docker compose up -d`. O certificado
+  instalado continua valendo. Para o IP não mudar, reserve-o no roteador.
+- **Quem alcança:** só a rede local, e só o site. O banco e a API direta atendem apenas
+  neste computador. Em `DEV` a entrada não tem senha: quem
+  estiver na rede também entra.
+- **O certificado** só vale para `localhost` e endereços de rede doméstica: não serve
+  para se passar por um site da internet. Fica em `~/.local-https`; não compartilhe a
+  subpasta `private`. Se ela for apagada, nasce outro, e os aparelhos precisam instalar
+  de novo.
+- O Vite (porta 5193) continua só neste computador.
+
+Em `PROD`, a Central também precisa estar aberta à rede, e cada app passa a ter um
+endereço só, o do IP, inclusive neste computador:
+
+- no `.env` da Central: `LAN_HOST` e `OIDC_ISSUER=https://<IP>:8443`;
+- no `.env` daqui: `APP_URL=https://<IP>:8463` e `CENTRAL_ISSUER=https://<IP>:8443`;
+- na Central, em Administração → Apps → Editar: troque `http://localhost:8100` por
+  `https://<IP>:8463` na URL e nos três endereços do login único.
+
 ## Modo DEV e modo PROD
 
 A variável `APP_ENV` diz quem valida os usuários:
@@ -64,7 +109,7 @@ de um modo não vale no outro. No modo DEV, o cabeçalho mostra "Modo DEV" com u
 luz âmbar.
 
 Para o modo DEV nunca abrir um servidor de verdade, a API não sobe com ele quando
-`NODE_ENV=production` ou quando `APP_URL` não é o localhost.
+`NODE_ENV=production` ou quando `APP_URL` não é o localhost nem um endereço da rede local.
 
 ### Modo PROD: login pela Central
 
@@ -72,7 +117,7 @@ Quem faz o login é a [Central App](https://github.com/xrosflare/centralApp): el
 precisa estar rodando antes (no seu computador, em http://localhost:8080). Uma vez
 só, com uma conta de administrador dela:
 
-1. Em **Administração → Sistemas**, cadastre o Filmes Assistidos com a URL
+1. Em **Administração → Apps**, cadastre o Minha Coleção com a URL
    `http://localhost:8100`.
 2. Abra **Editar → Ligar login único**. Os endereços já vêm preenchidos; para
    usar também o Vite (opção 2), acrescente
@@ -80,7 +125,7 @@ só, com uma conta de administrador dela:
    `http://localhost:5193/saiu` em "Retorno da saída".
 3. A Central mostra `CENTRAL_CLIENT_ID` e `CENTRAL_CLIENT_SECRET` **uma vez**:
    cole os dois no `.env`, com `APP_ENV=PROD`, e reinicie a API.
-4. Em **Administração → Usuários**, libere o Filmes Assistidos para quem vai usar.
+4. Em **Administração → Usuários**, libere o Minha Coleção para quem vai usar.
 
 Pelo Vite, sair na Central não derruba a sessão na hora: o aviso dela vai para um
 endereço só, o da porta 8100. A sessão cai na conferência seguinte, em até 5
@@ -90,11 +135,11 @@ minutos.
 
 O app não tem cadastro, login nem senha. Sem sessão, ele leva à Central; quem já
 entrou nela passa direto, sem digitar nada. Só entra quem tem conta ativa e o
-Filmes Assistidos liberado pelo administrador.
+Minha Coleção liberado pelo administrador.
 
 A sessão daqui depende da sessão da Central:
 
-- **Sair** encerra as duas e as dos outros sistemas abertos.
+- **Sair** encerra as duas e as dos outros apps abertos.
 - Sair na Central, ser desativado ou perder o acesso derruba a sessão daqui na
   hora, pelo aviso que a Central manda.
 - Se o aviso se perder, a conferência a cada 5 minutos encerra a sessão.
@@ -121,6 +166,11 @@ chaves são gratuitas e obrigatórias em PROD:
 Em DEV elas são opcionais: faltando uma, a busca usa um **catálogo de exemplo**, com
 filmes inventados (procure por "trem"), e a tela avisa.
 
+As capas padrão de Filmes ("Cidade de Deus") e Animes ("A Viagem de Chihiro") também vêm
+do TMDB. A de Livros vem com o app: é a edição de 1865 de "Alice no País das Maravilhas",
+em domínio público
+([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Alice%27s_Adventures_in_Wonderland_cover_(1865).jpg)).
+
 Condições dos dois serviços, que este app segue e quem for mudar precisa manter:
 
 - Só uso pessoal, sem fins comerciais.
@@ -132,12 +182,25 @@ Condições dos dois serviços, que este app segue e quem for mudar precisa mant
 
 ## Como funciona
 
+- O menu inicial (`/`) leva às seções, e as abas do cabeçalho trocam de uma para outra.
+  Filmes fica em `/filmes`.
+- No menu, o fundo do cartão de Filmes é a capa do último filme visto. Quem ainda não
+  registrou nenhum vê uma capa padrão, como em Animes e Livros, que ainda não têm registros.
+- O título do menu, "O que você…", se completa conforme o cartão embaixo do mouse, com um
+  efeito de cada meio: cinema, animação e páginas virando. No celular, ele passa sozinho
+  pelos três uma vez e termina em "O que você viu ou leu?".
 - Onde: cinema, streaming, TV ou outro lugar. Só streaming pede a plataforma: uma da
   lista ou outra, digitada.
 - A nota vai de 0 a 10, de meio em meio.
 - A data já vem com hoje e pode ser qualquer dia passado; futura, não.
 - Ver de novo é **outro registro**, com a própria data, o lugar e a nota. O filme
   mostra quantas vezes foi visto.
+- A crítica é opcional: texto de até 5.000 letras, áudio de até 2 minutos e vídeo de
+  até 1 minuto, gravados na hora pelo navegador. Só a própria pessoa vê, ouve e
+  assiste. Na lista aparecem o começo do texto e os botões que abrem as gravações.
+- Gravar pede a permissão da câmera e do microfone e só funciona em `https` ou em
+  `http://localhost` (regra dos navegadores). Chrome e Safari gravam em MP4; o
+  Firefox, em WebM e Ogg.
 - Dá para alterar tudo no registro, menos o filme. Excluir pede confirmação.
 - Com o OMDb fora do ar, dá para registrar: as notas de fora aparecem depois. Com o
   TMDB fora do ar, só entram filmes que alguém já registrou.
@@ -174,15 +237,23 @@ outra responde 404. Com a Central fora do ar, a conferência da sessão responde
 | GET    | `/auth/me`                 | sessão  | Usuário da sessão (`dev: true` se for fictício)      |
 | GET    | `/auth/dev/users`          | público | Usuários fictícios. Só existe em DEV                 |
 | POST   | `/auth/dev/login`          | público | Entra como um deles (`userId`). Só existe em DEV     |
+| GET    | `/covers`                  | sessão  | As capas do menu: `movies`, a do último filme visto ou a padrão, e `anime`. `null` se não houver |
 | GET    | `/movies/search?query`     | sessão  | Até 8 filmes com esse nome. `sample: true`: catálogo de exemplo |
 | GET    | `/movies/:tmdbId`          | sessão  | O filme, com as notas do IMDb e do Rotten Tomatoes   |
 | GET    | `/viewings`                | sessão  | Registros da pessoa, do mais recente ao mais antigo  |
-| POST   | `/viewings`                | sessão  | Registra (`tmdbId`, `watchedOn`, `place`, `platform`, `rating`) |
+| POST   | `/viewings`                | sessão  | Registra (`tmdbId`, `watchedOn`, `place`, `platform`, `rating`, `review`) |
 | PUT    | `/viewings/:id`            | sessão  | Troca o registro inteiro, menos o filme              |
-| DELETE | `/viewings/:id`            | sessão  | Exclui o registro                                    |
+| DELETE | `/viewings/:id`            | sessão  | Exclui o registro e as gravações dele                |
+| PUT    | `/viewings/:id/recordings/:kind?seconds` | sessão | Guarda a gravação, no lugar da anterior |
+| DELETE | `/viewings/:id/recordings/:kind` | sessão | Exclui a gravação                                 |
+| GET    | `/recordings/:id`          | sessão  | O arquivo da gravação, inteiro ou um trecho (`Range`) |
 
 `place` é `cinema`, `streaming`, `tv` ou `other`. `platform` é obrigatória em
-`streaming` e ignorada nos outros.
+`streaming` e ignorada nos outros. `review` é a crítica escrita, e pode faltar.
+
+Na gravação, `:kind` é `audio` ou `video`, e o corpo é o próprio arquivo, com o
+`Content-Type` dele (MP4 ou WebM; no áudio, também Ogg). Limites: 120 s e 8 MB no
+áudio, 60 s e 40 MB no vídeo.
 
 ## Banco de dados
 
@@ -193,6 +264,13 @@ alterar uma entidade:
 cd backend
 npm run migration:generate -- src/database/migrations/NomeDaMudanca
 ```
+
+### Gravações
+
+Os arquivos de áudio e vídeo ficam fora do banco, na pasta `MEDIA_DIR`: no Docker, o
+volume `movies_media`; rodando a API localmente, `backend/media/`. São dois lugares
+diferentes, mesmo com o mesmo banco. **O backup precisa do banco e dessa pasta.** Um
+minuto de vídeo ocupa cerca de 15 MB.
 
 ## Testes
 

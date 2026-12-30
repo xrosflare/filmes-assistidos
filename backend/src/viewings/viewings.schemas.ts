@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { tmdbId } from '../movies/movies.schemas.js';
-import { PLACES } from './viewing.entity.js';
+import { PLACES, REVIEW_LIMIT } from './viewing.entity.js';
 
 const RATING = 'A nota deve ser de 0 a 10, de meio em meio';
 const DAY_MS = 86_400_000;
@@ -33,6 +33,13 @@ const viewingFields = z.object({
     .min(0, RATING)
     .max(10, RATING)
     .multipleOf(0.5, RATING),
+  review: z
+    .string()
+    .trim()
+    .max(REVIEW_LIMIT, `A crítica deve ter no máximo ${REVIEW_LIMIT} letras`)
+    .nullish()
+    // Só espaços, ou sem o campo: sem crítica.
+    .transform((text) => text || null),
 });
 
 /** Streaming exige a plataforma; nos outros lugares ela não faz sentido e sai. */

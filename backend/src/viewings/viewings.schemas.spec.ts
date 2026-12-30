@@ -9,6 +9,7 @@ const valid = {
   place: 'streaming',
   platform: 'Disney+',
   rating: 8.5,
+  review: 'Chorei no final.',
 };
 
 const errorOf = (changes: object) =>
@@ -71,6 +72,25 @@ describe('createViewingSchema', () => {
     expect(errorOf({ platform: 'a'.repeat(41) })?.message).toBe(
       'O nome da plataforma deve ter no máximo 40 letras',
     );
+  });
+
+  it.each([undefined, null, '', '  \n '])(
+    'crítica %j vale como nenhuma',
+    (review) => {
+      expect(createViewingSchema.parse({ ...valid, review }).review).toBeNull();
+    },
+  );
+
+  it('guarda a crítica com as linhas, sem as sobras das pontas, até 5000 letras', () => {
+    const review = 'Gostei.\n\nMenos do vilão.';
+    expect(
+      createViewingSchema.parse({ ...valid, review: ` ${review}\n` }).review,
+    ).toBe(review);
+    expect(errorOf({ review: 'a'.repeat(5000) })).toBeUndefined();
+    expect(errorOf({ review: 'a'.repeat(5001) })).toMatchObject({
+      path: ['review'],
+      message: 'A crítica deve ter no máximo 5000 letras',
+    });
   });
 
   it.each([

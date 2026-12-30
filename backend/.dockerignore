@@ -5,6 +5,7 @@
 node_modules
 dist
 coverage
+media
 *.log
 
 # Arquivos que não são necessários para compilar/rodar a API.

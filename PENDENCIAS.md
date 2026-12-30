@@ -24,9 +24,15 @@ Nada pendente.
 - [ ] **Entrada pela Central de verdade** (login). O modo PROD foi testado com uma
   Central falsa, que assina tokens como a real. Falta cadastrar o app nela e percorrer
   entrar, sair daqui e sair de lá. *Origem:* criação do projeto (2026-12-27).
-- [ ] **Backup do banco** (infra). O volume `movies_pgdata` é a única cópia dos
-  registros. A Central e o Hábitos têm a mesma pendência: vale uma rotina de `pg_dump`
-  só para os três. *Origem:* criação do projeto (2026-12-27).
+- [ ] **Backup do banco e das gravações** (infra). Os volumes `movies_pgdata` e
+  `movies_media` são a única cópia dos registros e das críticas em áudio e vídeo. A
+  Central e o Hábitos têm a mesma pendência no banco: vale uma rotina só para os três,
+  que aqui copie também a pasta. *Origem:* criação do projeto (2026-12-27).
+- [ ] **Gravar no Safari de verdade** (frontend). O WebKit do Windows toca as gravações,
+  mas não grava: a gravação só foi testada no Chrome e no Firefox, com câmera e
+  microfone simulados. Num iPhone ou Mac, gravar áudio e vídeo, salvar e ouvir; e
+  abrir neles uma crítica gravada no Firefox (WebM e Ogg). *Origem:* crítica em áudio e
+  vídeo (2026-12-27).
 - [ ] **Conferência nos navegadores automatizada** (frontend, CI). Chrome, Firefox
   e WebKit, de 280 px a 4K, são conferidos com um roteiro do Playwright que não
   está no repositório: nada no CI acusa uma tela quebrada num deles. Criar os
@@ -50,3 +56,15 @@ Nada pendente.
   vermelho cobre o título da janela do registro por 8 s, ou até ser fechado. Vale
   mostrar o aviso embaixo quando houver uma janela aberta. Em `Toaster.module.css`.
   *Origem:* criação do projeto (2026-12-27).
+- [ ] **Espaço das gravações por pessoa** (backend). Cada gravação tem limite, mas a
+  soma não: muitos vídeos podem encher o disco (a API avisa que está sem espaço).
+  Com mais gente usando, vale uma cota por pessoa. Em `RecordingsService`. *Origem:*
+  crítica em áudio e vídeo (2026-12-27).
+- [ ] **Nome antigo no `lan-https.sh`** (documentação). Um comentário do
+  `frontend/lan-https.sh` ainda diz Filmes Assistidos. O arquivo tem de ser igual aqui, na
+  Central e no Hábitos: mude nos três juntos. *Origem:* menu inicial (2026-12-28).
+- [ ] **Rede local num aparelho de verdade** (frontend, infra). O acesso pelo IP foi
+  testado neste computador, no Chrome, no Firefox e no WebKit do Playwright. Falta
+  instalar o certificado num iPhone e num Android e percorrer o app: gravar e
+  tocar áudio e vídeo, sobretudo.
+  *Origem:* acesso pela rede local (2026-12-27).

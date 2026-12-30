@@ -9,6 +9,7 @@ import { DataSource } from 'typeorm';
 import { DEV_USERS } from '../src/auth/dev/dev-users.js';
 import { SESSION_COOKIE } from '../src/auth/session-auth.provider.js';
 import { SessionEntity } from '../src/auth/session.entity.js';
+import type { CoversResponse } from '../src/covers/cover.response.js';
 import { UsersService } from '../src/users/users.service.js';
 import {
   LOGIN,
@@ -28,6 +29,8 @@ vi.hoisted(() => {
   vi.stubEnv('CENTRAL_CLIENT_SECRET', '');
   vi.stubEnv('TMDB_TOKEN', '');
   vi.stubEnv('OMDB_API_KEY', '');
+  vi.stubEnv('LAN_HOST', '192.168.0.10');
+  vi.stubEnv('HTTPS_PORT', '8463');
 });
 
 describe('Modo DEV (e2e)', () => {
@@ -137,6 +140,20 @@ describe('Modo DEV (e2e)', () => {
       .expect(403);
   });
 
+  it('pela rede local, só o endereço https do próprio app abre a sessão', async () => {
+    const enterFrom = (origin: string) =>
+      http()
+        .post('/api/auth/dev/login')
+        .set('Origin', origin)
+        .send({ userId: ana.id });
+
+    const response = await enterFrom('https://192.168.0.10:8463').expect(204);
+    cookies.push(sessionSetCookie(response)!.split(';')[0]);
+
+    await enterFrom('http://192.168.0.10:8100').expect(403);
+    await enterFrom('https://192.168.0.11:8463').expect(403);
+  });
+
   it('o registro de um não aparece para o outro', async () => {
     const [anaCookie, brunoCookie] = [
       await enter(ana.id),
@@ -212,6 +229,18 @@ describe('Modo DEV (e2e)', () => {
 
     expect(cookie).toContain(SESSION_COOKIE);
     await me(cookie).expect(401);
+  });
+
+  it('sem as chaves, o menu fica sem as capas de fora e não sai para a internet', async () => {
+    const cookie = await enter(DEV_USERS[2].id);
+
+    const response = await http()
+      .get('/api/covers')
+      .set('Cookie', cookie)
+      .expect(200);
+
+    expect((response.body as CoversResponse).anime).toBeNull();
+    expect(catalogFetch).not.toHaveBeenCalled();
   });
 
   it('em nenhum momento fala com a Central', async () => {

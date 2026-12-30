@@ -25,7 +25,7 @@ function open(address = '/') {
 }
 
 async function openApp() {
-  const user = open()
+  const user = open('/filmes')
   await screen.findByLabelText('Que filme você viu?')
   await waitFor(() => expect(screen.queryByText('Carregando os seus filmes…')).not.toBeInTheDocument())
   return user
@@ -35,6 +35,14 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const search = (user: UserEvent, query: string) => user.type(screen.getByLabelText('Que filme você viu?'), query)
 
 describe('Toda tela tem dica no que não se explica sozinho', () => {
+  it('menu inicial', async () => {
+    fakeServer()
+    open()
+
+    expect(await screen.findByRole('heading', { name: 'O que você viu ou leu?' })).toBeVisible()
+    expect(hintProblems()).toEqual([])
+  })
+
   it('lista com registros de todos os lugares, com e sem notas', async () => {
     fakeServer({
       viewings: [
@@ -193,7 +201,8 @@ describe('O que a dica diz', () => {
     fakeServer({ viewings: [viewingOf(TRAIN)] })
     await openApp()
 
-    const seen = screen.getByRole('listitem')
+    // Só o conteúdo: as abas do cabeçalho também são uma lista.
+    const seen = within(screen.getByRole('main')).getByRole('listitem')
     expect(within(seen).getByText('Netflix')).toHaveAttribute('title', 'Onde você viu: Streaming')
     expect(within(seen).getByTitle('Você: 8,5')).toBeInTheDocument()
     expect(within(seen).getByTitle('IMDb: 8,1')).toBeInTheDocument()
@@ -203,7 +212,7 @@ describe('O que a dica diz', () => {
   it('no "Sair", avisa que a saída vale também para a Central; no modo DEV, que volta à escolha', async () => {
     const server = fakeServer()
     await openApp()
-    expect(button('Sair')).toHaveAttribute('title', 'Encerrar a sessão aqui, na Central e nos outros sistemas')
+    expect(button('Sair')).toHaveAttribute('title', 'Encerrar a sessão aqui, na Central e nos outros apps')
 
     server.state.user = DEV_BRUNO
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')))

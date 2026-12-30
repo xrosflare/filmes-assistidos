@@ -1,4 +1,4 @@
-# API do Filmes Assistidos (NestJS).
+# API do Minha Coleção (NestJS).
 # Build:  docker build -t movies-backend ./backend
 # Rodar:  use o docker-compose.yml da raiz (ele passa as variáveis de ambiente).
 
@@ -22,6 +22,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
+
+# Críticas em áudio e vídeo (MEDIA_DIR). O volume nasce com o dono desta pasta.
+RUN mkdir media && chown node:node media
 
 # Não roda como root.
 USER node

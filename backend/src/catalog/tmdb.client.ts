@@ -1,6 +1,6 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { z } from 'zod';
-import { CATALOG_TIMEOUT_MS } from './catalog.fetch.js';
+import { fetchCatalog } from './catalog.fetch.js';
 import {
   CATALOG_DOWN,
   type CatalogDetails,
@@ -95,12 +95,10 @@ export class TmdbClient {
     const search = new URLSearchParams({ language: 'pt-BR', ...params });
     let response: Response;
     try {
-      response = await this.fetch(`${API}${path}?${search.toString()}`, {
-        headers: {
-          accept: 'application/json',
-          authorization: `Bearer ${this.token}`,
-        },
-        signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS),
+      const address = `${API}${path}?${search.toString()}`;
+      response = await fetchCatalog(this.fetch, address, {
+        accept: 'application/json',
+        authorization: `Bearer ${this.token}`,
       });
     } catch (error) {
       throw this.down((error as Error).message);

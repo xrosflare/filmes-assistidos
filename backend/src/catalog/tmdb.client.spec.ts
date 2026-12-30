@@ -95,6 +95,14 @@ describe('TmdbClient', () => {
     },
   );
 
+  it('uma falha de conexão não chega a quem busca: a segunda tentativa vale', async () => {
+    const { client, send } = setup(() => json(200, { results: [DOOMSDAY] }));
+    send.mockRejectedValueOnce(new TypeError('fetch failed'));
+
+    await expect(client.search('vingadores')).resolves.toHaveLength(1);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it('filme que não existe é null, e o de exemplo nem é procurado', async () => {
     const { client, send } = setup(() => json(404, {}));
 

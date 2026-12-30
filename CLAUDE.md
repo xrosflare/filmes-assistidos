@@ -1,8 +1,11 @@
-# Filmes Assistidos: instruções para o Claude
+# Minha Coleção: instruções para o Claude
 
-Registro pessoal de filmes: a pessoa procura um filme, diz onde viu, em qual
-plataforma, a nota e a data, e compara a nota dela com as do IMDb e do Rotten
-Tomatoes. Responda e escreva textos de interface em **português do Brasil**; nomes
+Registro pessoal do que a pessoa viu e leu, em seções: Filmes, pronta; Animes e Livros,
+ainda "Em breve". Em Filmes, a pessoa procura um filme, diz onde viu, em qual plataforma,
+a nota e a data, e compara a nota dela com as do IMDb e do Rotten Tomatoes.
+
+O app nasceu como Filmes Assistidos: só o nome na tela mudou. Portas, containers, banco,
+cookie e o repositório continuam com `movies` e `filmes-assistidos`. Responda e escreva textos de interface em **português do Brasil**; nomes
 no código ficam em inglês.
 
 ## Estrutura
@@ -41,14 +44,26 @@ responde diferente.
   Mexeu em login, sessão ou saída? Confira também em `PROD`, com a Central no ar.
   No resumo, diga em que modo os `.env` ficaram.
 - Três travas que não podem cair: sem a variável vale `PROD`; `DEV` não sobe com
-  `NODE_ENV=production` nem com `APP_URL` fora do localhost; a sessão de um modo não
+  `NODE_ENV=production` nem com `APP_URL` ou `LAN_HOST` público; a sessão de um modo não
   vale no outro (`SessionAuth`).
 - Em `PROD` as rotas `/auth/dev/*` não existem (`DevLoginModule` nem é carregado).
   O que for só de desenvolvimento entra nesse módulo.
 
+## Rede local (`LAN_HOST`)
+
+- Com `LAN_HOST` no `.env` da raiz, o nginx atende também em `https://<LAN_HOST>:8463`,
+  para abrir o app em outro aparelho. Passo a passo no README, "Abrir em outro aparelho".
+- `frontend/lan-https.sh` cria o certificado quando o container sobe. O arquivo é igual na
+  Central, no Hábitos e aqui: mudou, mude nos três.
+- O certificado raiz vale só para `localhost` e redes domésticas (`nameConstraints`), e a
+  chave dele nunca chega ao backend, que recebe apenas a pasta `public`.
+- Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
+- Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
+  recusa um site que aponte o próprio nome para este computador.
+
 ## Relação com a Central App
 
-Este app é um sistema **integrado** da Central App: não tem login próprio, e quem
+Este app é **integrado** à Central App: não tem login próprio, e quem
 diz quem é o usuário, e se pode entrar, é ela. O contrato é o `INTEGRACAO.md` da
 Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 
@@ -64,9 +79,39 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 - Central recusou a renovação: a sessão acaba (401). Central não respondeu: 503,
   sem encerrar nada e sem deixar passar.
 - Portas e nomes são a faixa 2 do `INTEGRACAO.md` da Central: 8100 (site), 3020
-  (API), 5452 (PostgreSQL), 5193 (Vite) e prefixo `movies`. Nunca use as portas
+  (API), 5452 (PostgreSQL), 5193 (Vite), 8463 (https na rede local) e prefixo `movies`. Nunca use as portas
   da Central (8080, 3000, 5432, 5173) nem as do
   Hábitos (8090, 3010, 5442, 5183).
+
+## Seções e menu inicial
+
+- `/` é o menu (`MenuPage`), onde cai quem entra; cada seção tem o próprio endereço
+  (`/filmes`). A lista fica em `src/sections/sections.ts` e alimenta os cartões do menu e
+  as abas do cabeçalho (`SectionTabs`), que só aparecem dentro de uma seção.
+- Seção sem `path` ainda não existe: fica bloqueada, com "Em breve" escrito e o motivo na
+  dica, e o endereço dela volta ao menu. Ao criá-la, ponha a rota no `App.tsx` e o `path`
+  e o `about` em `sections.ts`.
+- Trocar de seção não recarrega a página. O que uma tela liga (câmera, microfone, relógio,
+  endereço temporário de arquivo) ela mesma desliga ao sair, inclusive pelo Voltar.
+- O nome na tela vem de `src/lib/appName.ts`; o `index.html` o repete.
+- Os três cartões são capas em pé (2:3), do mesmo tamanho. Bloqueado é a capa apagada. A
+  altura para onde o nome da seção ainda aparece na janela. Nome novo ou maior: confira em
+  280 px, o ponto mais apertado.
+- A capa de Filmes é a do último filme visto que tenha pôster (`GET /covers`,
+  `src/covers/` no backend). Ao criar Animes e Livros, a regra é a mesma: o último
+  registro da pessoa e, sem nenhum, a padrão.
+- Capa é enfeite: se não vier ou não carregar, o cartão fica na cor dele, sem aviso.
+- O título (`MenuTitle`) se completa com o `question` da seção, e o efeito é escolhido pelo
+  id dela (`data-effect`). Seção nova precisa dos dois. O lugar da palavra é guardado pelas
+  maiores (`.slot`): palavra mais larga que elas entra ali, senão os cartões se mexem.
+- Sem mouse, o título passa sozinho pelas seções uma vez, em menos de 5 s (acima disso, a
+  pessoa precisaria poder parar). Com movimento reduzido, não há efeito nem passagem. Quem
+  ouve a tela recebe sempre a pergunta inteira, pelo `aria-label`.
+- O ponteiro do que ainda não existe é a ampulheta (`--cursor-soon`, no `index.css`). Mudou
+  o `hourglass.svg`? Gere de novo o `hourglass.png`, de 32 px, que é o do Safari.
+- As padrão ficam em `default-covers.ts`, só pelo id do TMDB: não ponha no repositório o
+  endereço nem a imagem de um pôster deles, pelo limite de 6 meses. Imagem guardada com o
+  app, só em domínio público, com a origem no README.
 
 ## Regras do domínio
 
@@ -81,6 +126,25 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
 - O servidor não sabe o fuso da pessoa: aceita até o dia seguinte em UTC. Quem
   bloqueia o futuro com exatidão é o frontend.
 
+## Crítica: texto, áudio e vídeo
+
+- O texto é a coluna `review` de `viewings`. Cada registro tem no máximo um áudio e um
+  vídeo (`recordings`): regravar troca o `id`, e com ele o endereço do arquivo.
+- O arquivo fica em `MEDIA_DIR` (`MediaStore`), com o `id` como nome. Nada que venha da
+  pessoa entra num caminho do disco. Ordem das escritas: grava o arquivo, depois o
+  banco; apaga do banco, depois o arquivo. O que sobrar de uma queda no meio, o
+  `RecordingsCleaner` apaga.
+- São dados íntimos: só saem por `GET /recordings/:id`, que confere o dono. Nunca
+  sirva a pasta pelo nginx nem crie link público.
+- Os limites de tempo e tamanho estão em `recordings.schemas.ts` (backend) e
+  `recordings/kinds.ts` (frontend), e o do nginx, em `nginx.conf`: mude os três juntos.
+- No frontend, `recorder.ts` cuida da câmera e do microfone. Todo caminho de saída
+  (parar, cancelar, fechar a janela, erro) tem de desligá-los: a luz acesa assusta.
+- Grave sem intervalo (`recorder.start()` sem argumento): em pedaços, o arquivo sai sem
+  duração, e o player não deixa pular.
+- O registro é salvo antes das gravações, que precisam do `id` dele. Se uma falhar, a
+  janela continua aberta com ela, e salvar de novo manda só o que faltou.
+
 ## Catálogo de filmes (TMDB e OMDb)
 
 - O resto do backend só conhece `MovieCatalog` (`src/catalog/`). `OnlineCatalog` usa
@@ -91,6 +155,8 @@ Central: uma mudança no fluxo daqui precisa continuar valendo para ele.
   comercial, e **nunca** usar o conteúdo dele para treinar IA. Do OMDb: crédito e
   uso não comercial.
 - A chave do OMDb vai no endereço da chamada: nunca registre esse endereço no log.
+- Toda chamada aos dois passa por `fetchCatalog`: repete uma vez se a conexão falha e
+  dá o motivo só com o código do erro. Não repete tempo esgotado nem resposta de erro.
 - OMDb fora do ar não impede registrar: o filme vale sem as notas. TMDB fora do ar:
   serve a cópia do banco; sem cópia, 503.
 - Quem mantém as notas em dia é o `MoviesRefresher`, ligado no `main.ts` (nos testes

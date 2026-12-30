@@ -8,6 +8,9 @@
   --ink: #211b26;
   --muted: #5f5868;
   --line: #cfcad6;
+  /* Folha de livro: clara nos dois temas. */
+  --paper: #ffffff;
+  --paper-line: #cfcad6;
   --accent: #9c1b7a;
   --accent-hover: #7f1263;
   --on-accent: #ffffff;
@@ -37,6 +40,9 @@
   --poster-print: #8e1a70;
   --poster-light: #f6eef8;
   --poster-dark: #211b26;
+
+  /* Seção que ainda não existe: ampulheta no lugar do ponteiro. O PNG é para o Safari. */
+  --cursor-soon: url('./sections/hourglass.svg') 16 16, url('./sections/hourglass.png') 16 16, wait;
 
   --backdrop: rgb(33 27 38 / 0.55);
   --shadow-overlay: 0 1.5rem 4rem rgb(33 27 38 / 0.32);
@@ -72,6 +78,8 @@
   --ink: #f2eef5;
   --muted: #b5abc1;
   --line: #4b4056;
+  --paper: #ddd6e3;
+  --paper-line: #a096ad;
   --accent: #b5278f;
   --accent-hover: #c73aa1;
   --yours: #f28be8;
@@ -119,7 +127,8 @@ p {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }

@@ -39,7 +39,7 @@ globais (`describe`, `vi`) não precisam de import; no frontend, importe de
 | Migration | rode o e2e: `test/global-setup.ts` compila e aplica as migrations antes |
 | Função pura em `lib/` | `*.test.ts`, com vazio, acento, pontuação e virada de mês e de ano |
 | Chamada em `api/client.ts` | `api/client.test.ts`: método, URL, corpo e a mensagem de erro que a tela mostra |
-| Tela | `MoviesPage.test.tsx` (e `App.test.tsx`, para entrada, sessão e tema): o app inteiro contra o `fakeServer`, pelo que a pessoa vê e faz. Tela, janela ou estado novo entra também em `hints.test.tsx`, que cobra a dica (`title`) do que não se explica sozinho |
+| Tela | `MoviesPage.test.tsx` (`MenuPage.test.tsx`, para o menu, as abas e a troca de seção; `App.test.tsx`, para entrada, sessão e tema): o app inteiro contra o `fakeServer`, pelo que a pessoa vê e faz. Tela, janela ou estado novo entra também em `hints.test.tsx`, que cobra a dica (`title`) do que não se explica sozinho |
 
 ### Apoio do backend
 
@@ -73,6 +73,8 @@ globais (`describe`, `vi`) não precisam de import; no frontend, importe de
   aparece no jsdom nem em fotos.
 - A nota é um `range`: mude com `fireEvent.change`. Se os riscos batem com o campo, só
   se confere num navegador.
+- Câmera, microfone e gravador são de mentira (`fakeMedia`, em `src/test/media.ts`): o
+  jsdom não tem nenhum. Confira nele que a luz apaga (`media.live` em 0).
 - Avisos: procure em `region` "Notificações" e confira a cor pelo `data-kind`
   (`success`, `warning`, `error`, `loading`).
 - O jsdom não abre `<dialog>` (o `test/setup.ts` completa) nem `popover`. Foco
@@ -114,7 +116,7 @@ mesmo checklist em todo push e em todo PR para `develop` e `main`:
 | Backend (lint, unitários, build) | `npm run lint`, `npm test` e `npm run build` no `backend/` |
 | Frontend (lint, testes, build) | o mesmo no `frontend/` |
 | Backend e2e | `npm run test:e2e` contra o PostgreSQL do `database/` |
-| Docker (imagens e teste de fumaça) | constrói e sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão, a entrada do modo DEV fechada, a página que explica a Central fora do ar, o aviso de saída falso recusado e a proteção contra CSRF |
+| Docker (imagens e teste de fumaça) | constrói e sobe tudo com `NODE_ENV=production` e confere pelo nginx a API, o site, o fallback da SPA, o 401 sem sessão, a entrada do modo DEV fechada, a página que explica a Central fora do ar, o aviso de saída falso recusado e a proteção contra CSRF; depois, com `LAN_HOST`, o https no IP da máquina: certificado, redirecionamento e só o site à vista |
 
 - Um PR só está pronto com os quatro jobs verdes. Se o CI falhar, corrija na
   mesma branch e registre a lição em `aprendizado/`.

@@ -8,14 +8,14 @@ import { ViewingDialog } from '../viewings/ViewingDialog'
 import { ViewingList } from '../viewings/ViewingList'
 import styles from './MoviesPage.module.css'
 
-/** Tela principal: procurar um filme para registrar e, embaixo, os que a pessoa já viu. */
+/** Seção Filmes: procurar um filme para registrar e, embaixo, os que a pessoa já viu. */
 export function MoviesPage() {
   const today = useToday()
   const { viewings, failed, retry, save, remove, timesWatched } = useViewings()
   const [query, setQuery] = useState('')
   const [dialog, setDialog] = useState<{ movie: MovieSummary; viewing?: Viewing } | null>(null)
   const [freshId, setFreshId] = useState<string | null>(null)
-  useDocumentTitle()
+  useDocumentTitle('Filmes')
 
   return (
     <main className={styles.page}>
@@ -58,11 +58,11 @@ export function MoviesPage() {
           viewing={dialog.viewing}
           today={today}
           watched={timesWatched(dialog.movie.tmdbId)}
-          onSave={async (movie, input, id) => {
-            const saved = await save(movie, input, id)
+          onSave={async (request) => {
+            const saved = await save(request)
             setFreshId(saved.id)
             // Registrado: a busca se fecha, e o filme aparece na lista.
-            if (!id) setQuery('')
+            if (!dialog.viewing) setQuery('')
           }}
           onRemove={remove}
           onClose={() => setDialog(null)}

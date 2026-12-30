@@ -5,6 +5,8 @@ interface DialogProps {
   title: string
   /** Chamado depois que o diálogo fecha (Esc, botão Fechar ou `close()`). */
   onClose: () => void
+  /** A pessoa pediu para fechar (Esc ou botão Fechar): `true` segura a janela aberta. */
+  holdClose?: () => boolean
   /** Recebe `close`, que fecha o diálogo devolvendo o foco a quem o abriu. */
   children: (close: () => void) => ReactNode
 }
@@ -14,7 +16,7 @@ interface DialogProps {
  * o foco ao botão que o abriu. Monte-o só enquanto deve aparecer. O campo com
  * `data-autofocus` recebe o foco ao abrir.
  */
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, holdClose, children }: DialogProps) {
   // O elemento fica em estado (callback ref): `close` pode ir para os filhos no render.
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
   const titleId = useId()
@@ -28,7 +30,15 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   const close = () => dialog?.close()
 
   return (
-    <dialog ref={setDialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
+    <dialog
+      ref={setDialog}
+      className={styles.dialog}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onCancel={(event) => {
+        if (holdClose?.()) event.preventDefault()
+      }}
+    >
       <div className={styles.header}>
         <h2 id={titleId} className={styles.title}>
           {title}
@@ -38,7 +48,9 @@ export function Dialog({ title, onClose, children }: DialogProps) {
           className={styles.close}
           title="Fechar esta janela (Esc)"
           aria-label="Fechar"
-          onClick={close}
+          onClick={() => {
+            if (!holdClose?.()) close()
+          }}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.6" />

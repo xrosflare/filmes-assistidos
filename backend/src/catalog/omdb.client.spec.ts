@@ -59,6 +59,16 @@ describe('OmdbClient', () => {
     await expect(client.ratings('tt1')).resolves.toEqual(expected);
   });
 
+  it('uma falha de conexão não deixa o filme sem nota: a segunda tentativa vale', async () => {
+    const { client, send } = setup(() => json(200, FOUND));
+    send.mockRejectedValueOnce(new TypeError('fetch failed'));
+
+    await expect(client.ratings('tt4154796')).resolves.toMatchObject({
+      imdb: 8.4,
+    });
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     ['chave recusada ou limite do dia', () => json(401, { Response: 'False' })],
     ['filme que ele não conhece', () => json(200, { Response: 'False' })],

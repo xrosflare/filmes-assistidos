@@ -1,7 +1,7 @@
 {
   "name": "movies-backend",
   "version": "0.0.1",
-  "description": "API do Filmes Assistidos (NestJS + PostgreSQL)",
+  "description": "API do Minha Coleção (NestJS + PostgreSQL)",
   "author": "",
   "private": true,
   "license": "UNLICENSED",

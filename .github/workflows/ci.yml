@@ -1,4 +1,4 @@
-# CI do Filmes Assistidos: confere cada push e cada pull request.
+# CI do Minha Coleção: confere cada push e cada pull request.
 #
 # Não precisa de servidor nem segredo: roda nas máquinas do GitHub, com um
 # PostgreSQL descartável. As etapas seguem o checklist do TESTES.md e ainda
@@ -126,6 +126,12 @@ jobs:
           curl --fail --silent --show-error "$site/saiu" | grep -q '<div id="root">'
           # Rota protegida sem sessão: 401.
           test "$(status "$site/api/viewings")" = 401
+          # Um vídeo de 5 MB passa pelo nginx, cujo limite comum é 1 MB, e chega à API,
+          # que pede a sessão: 401, não 413.
+          head --bytes 5M /dev/zero > /tmp/video
+          test "$(status --request PUT --header "Origin: $site" --header 'Content-Type: video/mp4' \
+            --data-binary @/tmp/video \
+            "$site/api/viewings/00000000-0000-4000-8000-00000000000a/recordings/video?seconds=5")" = 401
           # A entrada sem senha do modo DEV não existe.
           test "$(status "$site/api/auth/dev/users")" = 404
           # Sem a Central ninguém entra: a pessoa vai para a página que explica.
@@ -139,6 +145,30 @@ jobs:
             --header 'Sec-Fetch-Site: same-origin' "$site/api/auth/logout")" = 200
           test "$(status --request POST --header 'Origin: https://malicioso.exemplo.com' \
             --header 'Sec-Fetch-Site: cross-site' "$site/api/auth/logout")" = 403
+      - name: Teste de fumaça pela rede local (https no IP da máquina)
+        run: |
+          set -euo pipefail
+          lan="$(hostname --all-ip-addresses | awk '{print $1}')"
+          LAN_HOST="$lan" docker compose up --detach --wait --wait-timeout 180
+          site="https://$lan:8463"
+          root="$HOME/.local-https/public/ca.crt"
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          refused() { if curl --silent --max-time 5 --output /dev/null "$@"; then echo "respondeu: $*"; return 1; fi; }
+          # Com o certificado raiz instalado, o site e a API abrem; sem ele, nada abre.
+          curl --fail --silent --show-error --cacert "$root" "$site/" | grep -q '<div id="root">'
+          curl --fail --silent --show-error --cacert "$root" "$site/api/health" | grep -q '"status":"ok"'
+          refused "$site/"
+          # O http no IP leva ao https e entrega o certificado para instalar.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code} %{redirect_url}' \
+            "http://$lan:8100/pagina?x=1")" = "302 $site/pagina?x=1"
+          curl --fail --silent --show-error "http://$lan:8100/certificado.crt" | cmp - "$root"
+          # O endereço da rede é origem confiável sem estar no CORS_ORIGINS; outro, não.
+          test "$(status --cacert "$root" --request POST --header "Origin: $site" "$site/api/auth/logout")" = 200
+          test "$(status --cacert "$root" --request POST --header 'Origin: https://192.168.255.1' "$site/api/auth/logout")" = 403
+          # Na rede aparece só o site: banco e API atendem apenas nesta máquina.
+          refused "http://$lan:3020/api/health"
+          refused "telnet://$lan:5452"
+          curl --fail --silent --show-error "http://localhost:3020/api/health" | grep -q '"status":"ok"'
       - name: Logs dos containers, se algo falhou
         if: failure()
         run: docker compose logs

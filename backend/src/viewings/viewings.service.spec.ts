@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
-import type { Repository } from 'typeorm';
+import { IsNull, Not, type Repository } from 'typeorm';
+import type { RecordingsService } from '../recordings/recordings.service.js';
 import type { Movie } from '../movies/movie.entity.js';
 import type { MoviesService } from '../movies/movies.service.js';
 import type { Viewing } from './viewing.entity.js';
@@ -22,6 +23,7 @@ const input = {
   place: 'cinema',
   platform: null,
   rating: 8.5,
+  review: 'Chorei no final.',
 } as const;
 
 const viewing = {
@@ -31,11 +33,14 @@ const viewing = {
   ...input,
   createdAt: new Date('2026-12-26T22:00:00Z'),
   movie,
+  recordings: [{ id: 'video-1', kind: 'video', seconds: 42 }],
 } as Viewing;
 
 const response = {
   id: 'registro-1',
   ...input,
+  audio: null,
+  video: { id: 'video-1', seconds: 42 },
   createdAt: '2026-12-26T22:00:00.000Z',
   movie: {
     tmdbId: 7,
@@ -62,11 +67,16 @@ function setup() {
     delete: vi.fn().mockResolvedValue({ affected: 1 }),
   };
   const movies = { get: vi.fn().mockResolvedValue(movie) };
+  const recordings = {
+    filesOf: vi.fn().mockResolvedValue(['video-1']),
+    removeFiles: vi.fn().mockResolvedValue(undefined),
+  };
   const service = new ViewingsService(
     viewings as unknown as Repository<Viewing>,
     movies as unknown as MoviesService,
+    recordings as unknown as RecordingsService,
   );
-  return { service, viewings, movies };
+  return { service, viewings, movies, recordings };
 }
 
 describe('ViewingsService', () => {
@@ -77,9 +87,24 @@ describe('ViewingsService', () => {
 
     expect(viewings.find).toHaveBeenCalledWith({
       where: { userId: USER },
+      relations: { movie: true, recordings: true },
+      order: { watchedOn: 'DESC', createdAt: 'DESC' },
+    });
+  });
+
+  it('acha o pôster do último filme visto só entre os registros da pessoa', async () => {
+    const { service, viewings } = setup();
+    viewings.findOne.mockResolvedValue({ movie: { posterPath: '/abc.jpg' } });
+
+    await expect(service.lastPoster(USER)).resolves.toBe('/abc.jpg');
+    expect(viewings.findOne).toHaveBeenCalledWith({
+      where: { userId: USER, movie: { posterPath: Not(IsNull()) } },
       relations: { movie: true },
       order: { watchedOn: 'DESC', createdAt: 'DESC' },
     });
+
+    viewings.findOne.mockResolvedValue(null);
+    await expect(service.lastPoster(USER)).resolves.toBeNull();
   });
 
   it('registra o filme com as notas de fora', async () => {
@@ -87,7 +112,7 @@ describe('ViewingsService', () => {
 
     await expect(
       service.create(USER, { tmdbId: 7, ...input }),
-    ).resolves.toEqual(response);
+    ).resolves.toEqual({ ...response, video: null });
 
     expect(viewings.save).toHaveBeenCalledWith({
       userId: USER,
@@ -119,8 +144,18 @@ describe('ViewingsService', () => {
     );
   });
 
+  it('ao excluir, apaga também os arquivos das gravações, e só depois do banco', async () => {
+    const { service, viewings, recordings } = setup();
+
+    await service.remove(USER, viewing.id);
+
+    expect(recordings.filesOf).toHaveBeenCalledWith(USER, viewing.id);
+    expect(recordings.removeFiles).toHaveBeenCalledWith(['video-1']);
+    expect(recordings.removeFiles).toHaveBeenCalledAfter(viewings.delete);
+  });
+
   it('registro de outra pessoa, ou que não existe, é 404', async () => {
-    const { service, viewings } = setup();
+    const { service, viewings, recordings } = setup();
     viewings.update.mockResolvedValue({ affected: 0 });
     viewings.delete.mockResolvedValue({ affected: 0 });
 
@@ -131,5 +166,6 @@ describe('ViewingsService', () => {
       NotFoundException,
     );
     expect(viewings.delete).toHaveBeenCalledWith({ id: 'x', userId: USER });
+    expect(recordings.removeFiles).not.toHaveBeenCalled();
   });
 });
