@@ -109,7 +109,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Constrói as imagens (db, backend, frontend)
+      - name: Testa a rotina de backup
+        run: npm run test:backup
+      - name: Constrói as imagens (db, backup, backend, frontend)
         run: docker compose build
       - name: Sobe tudo e espera os healthchecks
         run: docker compose up --detach --wait --wait-timeout 180
@@ -169,6 +171,31 @@ jobs:
           refused "http://$lan:3020/api/health"
           refused "telnet://$lan:5452"
           curl --fail --silent --show-error "http://localhost:3020/api/health" | grep -q '"status":"ok"'
+      - name: Teste da cópia de segurança com o banco e as gravações do app
+        run: |
+          set -euo pipefail
+          backup() { docker compose exec --no-TTY backup backup.sh "$@"; }
+          # A cópia do dia saiu sozinha, na pasta do computador.
+          sudo sh -c "ls $HOME/Backups/movies" | grep --extended-regexp '^movies-[0-9]{4}-[0-9]{2}-[0-9]{2}\.dump$'
+          # Um registro com gravação, direto no banco: em PROD ninguém entra sem a Central.
+          recording=00000000-0000-4000-8000-00000000000b
+          docker compose exec --no-TTY db psql -Xq -v ON_ERROR_STOP=1 -U movies -d movies -c "
+            INSERT INTO users (id, name) VALUES ('$recording', 'Teste');
+            INSERT INTO movies (tmdb_id, title, original_title, details_at) VALUES (1, 'Teste', 'Teste', now());
+            INSERT INTO viewings (id, user_id, movie_id, watched_on, place, rating)
+              VALUES ('$recording', '$recording', 1, '2027-01-01', 'cinema', 8);
+            INSERT INTO recordings (id, viewing_id, kind, mime_type, seconds, size)
+              VALUES ('$recording', '$recording', 'audio', 'audio/webm', 1, 9)"
+          docker compose exec --no-TTY backend sh -c "echo gravacao > media/$recording"
+          # Restaurada, a API volta a subir com ela, e lê a gravação apagada, que voltou.
+          backup now
+          copy="$(backup list | grep manual | cut -f 1)"
+          docker compose exec --no-TTY backend rm "media/$recording"
+          docker compose stop backend
+          backup restore "$copy"
+          docker compose up --detach --wait --wait-timeout 180
+          curl --fail --silent --show-error http://localhost:8100/api/health | grep -q '"status":"ok"'
+          test "$(docker compose exec --no-TTY backend cat "media/$recording")" = gravacao
       - name: Logs dos containers, se algo falhou
         if: failure()
         run: docker compose logs
