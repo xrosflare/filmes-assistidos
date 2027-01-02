@@ -24,10 +24,6 @@ Nada pendente.
 - [ ] **Entrada pela Central de verdade** (login). O modo PROD foi testado com uma
   Central falsa, que assina tokens como a real. Falta cadastrar o app nela e percorrer
   entrar, sair daqui e sair de lá. *Origem:* criação do projeto (2026-12-27).
-- [ ] **Backup do banco e das gravações** (infra). Os volumes `movies_pgdata` e
-  `movies_media` são a única cópia dos registros e das críticas em áudio e vídeo. A
-  Central e o Hábitos têm a mesma pendência no banco: vale uma rotina só para os três,
-  que aqui copie também a pasta. *Origem:* criação do projeto (2026-12-27).
 - [ ] **Gravar no Safari de verdade** (frontend). O WebKit do Windows toca as gravações,
   mas não grava: a gravação só foi testada no Chrome e no Firefox, com câmera e
   microfone simulados. Num iPhone ou Mac, gravar áudio e vídeo, salvar e ouvir; e

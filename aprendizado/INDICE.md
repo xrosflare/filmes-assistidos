@@ -28,6 +28,10 @@ naquela área. Como registrar uma nova: [README.md](README.md).
 - [Teste que não protegia nada](testes-que-nao-protegem.md): apague a linha que o teste diz proteger e veja-o falhar; animação só se confere em navegador de verdade.
 - [e2e em paralelo no mesmo banco](testes-e2e-paralelo-mesmo-banco.md): arquivos que dividem o banco rodam um por vez; o mesmo commit verde numa branch e vermelho em outra é interferência entre testes, não azar.
 
+## Docker
+
+- [Dono do volume vazio](docker-dono-do-volume-vazio.md): vale o da pasta na imagem de quem monta, não o do primeiro container; na dúvida, teste com um volume novo.
+
 ## Git e ferramentas
 
 - [Teste de fumaça antes do CI](ferramentas-teste-de-fumaca-antes-do-ci.md): mudou o passo do Docker no `ci.yml`, rode o trecho aqui com as variáveis do job antes de enviar; no CI não há Central no ar.

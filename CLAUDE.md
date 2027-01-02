@@ -13,7 +13,8 @@ no código ficam em inglês.
 - `backend/`: API NestJS 12 (ESM), TypeORM e PostgreSQL. Documentação da versão
   atual do Nest: https://docs.nestjs.com/llms.txt.
 - `frontend/`: React 19, Vite e React Router, com CSS Modules.
-- `database/`: imagem do PostgreSQL.
+- `database/`: imagem do PostgreSQL. `database/backup/`: a cópia diária do banco e das
+  gravações.
 - Raiz: `docker-compose.yml`, `.env.example` e scripts no `package.json`.
 - `.github/workflows/ci.yml`: lint, testes, e2e, build e teste de fumaça das
   imagens Docker em todo push e PR. `.github/rulesets/`: proteção da `main`, da
@@ -60,6 +61,22 @@ responde diferente.
 - Na rede aparece só o site: banco e API ficam presos a `127.0.0.1` na compose.
 - Não troque o `$host` do nginx por `$http_host`: sem a porta, a proteção contra CSRF
   recusa um site que aponte o próprio nome para este computador.
+
+## Cópia de segurança (`database/backup/`)
+
+- O banco em uso tem dados de verdade. Nunca rode `docker compose down -v` nele, e teste
+  numa cópia separada (`docker compose -p`, com outras portas, outros nomes de container e
+  outro `BACKUP_DIR`).
+- O serviço `backup` faz uma cópia por dia em `BACKUP_DIR` e só dá o nome definitivo depois
+  de abri-la num PostgreSQL descartável.
+- A pasta é igual na Central, no Hábitos e no Minha Coleção: mudou aqui, mude nos três. O que
+  é de um app só vem das variáveis do Compose.
+- Só apaga cópia com o nome exato de uma diária, e nunca a primeira do mês.
+- Tabela nova com token ou segredo entra em `BACKUP_SKIP_DATA`.
+- Os áudios e vídeos vão junto pela consulta `BACKUP_FILES_SQL`, uma vez cada: a cópia conta
+  com o arquivo nunca mudar depois de gravado (`MediaStore`). Arquivo novo fora do banco, como
+  a capa de um livro, entra na mesma consulta e na mesma pasta.
+- Subiu a versão do PostgreSQL? Mude os dois `Dockerfile` juntos.
 
 ## Relação com a Central App
 

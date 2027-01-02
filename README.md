@@ -14,7 +14,7 @@ por escrito, em áudio e em vídeo.
 | ----------- | ---------------------------------------------------------------- |
 | `backend/`  | API em NestJS 12 + TypeORM + PostgreSQL (com `Dockerfile`)       |
 | `frontend/` | React 19 + Vite + React Router, servido por nginx no Docker      |
-| `database/` | Imagem do PostgreSQL (`Dockerfile` e script de inicialização)    |
+| `database/` | Imagem do PostgreSQL e a cópia diária dos dados (`backup/`)      |
 | raiz        | `docker-compose.yml`, `.env.example` e scripts dos dois projetos |
 
 ## Como rodar
@@ -33,7 +33,7 @@ npm run docker:up        # ou: docker compose up -d --build
 
 Acesse http://localhost:8100. Os dados ficam num volume (`movies_pgdata`) e
 sobrevivem a `docker compose down`. Para apagar tudo, inclusive os dados:
-`docker compose down -v`.
+`docker compose down -v`. Há uma [cópia por dia](#cópia-de-segurança) fora do volume.
 
 ### Opção 2: desenvolvimento local (Node.js 24 e Docker)
 
@@ -269,8 +269,43 @@ npm run migration:generate -- src/database/migrations/NomeDaMudanca
 
 Os arquivos de áudio e vídeo ficam fora do banco, na pasta `MEDIA_DIR`: no Docker, o
 volume `movies_media`; rodando a API localmente, `backend/media/`. São dois lugares
-diferentes, mesmo com o mesmo banco. **O backup precisa do banco e dessa pasta.** Um
+diferentes, mesmo com o mesmo banco, e a cópia de segurança só leva o do Docker. Um
 minuto de vídeo ocupa cerca de 15 MB.
+
+### Cópia de segurança
+
+Com o app no Docker, o serviço `backup` faz uma cópia do banco e das gravações por dia, na pasta
+`BACKUP_DIR` do `.env` (padrão `~/Backups/movies`). De preferência, **em outro disco**.
+
+- **Quando:** no primeiro minuto do dia ou, com o computador desligado, assim que o Docker
+  voltar. Cada cópia só vale depois de abrir num PostgreSQL descartável.
+- **Quantas ficam:** as últimas 14 (`BACKUP_KEEP`) e a primeira de cada mês, para sempre.
+- **O que tem:** tudo, menos as sessões, que levam tokens da Central. Nada é cifrado: a pasta
+  tem os dados e as críticas em áudio e vídeo de todos os usuários.
+- **Gravações:** ficam na subpasta `movies-arquivos`, uma vez cada, e não uma por dia. O
+  arquivo `.arquivos` ao lado de cada cópia diz de quais ela precisa: guarde os dois e a
+  subpasta juntos. Uma gravação apagada no app só sai dali com a última cópia que a cita.
+- **Está em dia?** `docker ps` mostra `movies-backup` como `healthy`. Se aparecer
+  `unhealthy`, não há cópia de hoje nem de ontem: veja o motivo em
+  `docker compose logs backup`.
+
+```bash
+npm run db:backup        # faz uma cópia agora, que nunca é apagada sozinha
+npm run db:backups       # mostra as cópias
+```
+
+Para restaurar, com o nome como aparece na lista:
+
+```bash
+docker compose stop backend
+docker compose exec backup backup.sh restore movies-2027-01-01.dump
+docker compose start backend
+```
+
+O banco volta a ser o da cópia, as gravações que faltarem voltam, e todos entram de novo. O
+que havia antes vira outra cópia, `...-antes-de-restaurar.dump`, para desfazer do mesmo jeito.
+Se os volumes foram apagados, rode `docker compose up -d` primeiro. Se o computador quebrou,
+instale o app em outro e ponha tudo na pasta `BACKUP_DIR` dele.
 
 ## Testes
 
@@ -278,6 +313,7 @@ minuto de vídeo ocupa cerca de 15 MB.
 npm run lint
 npm test               # unitários do backend e testes do frontend
 npm run test:e2e       # API de ponta a ponta (precisa do banco: npm run db:up)
+npm run test:backup    # cópia e restauração, num banco descartável (Docker; no Windows, pelo Git Bash)
 npm run build
 ```
 
